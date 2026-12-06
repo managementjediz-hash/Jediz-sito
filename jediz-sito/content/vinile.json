@@ -9,7 +9,7 @@
   "hero": {
     "kicker": "Prima edizione in vinile",
     "claim": "Il disco, questa volta, lo puoi tenere in mano.",
-    "lede": "Vinile colorato da 12 pollici. Gli undici brani dell'album, la copertina originale e un inserto con i testi e alcune fotografie.",
+    "lede": "Vinile rosso da 12 pollici, in copie numerate. Gli undici brani dell'album, la copertina originale e un inserto con i testi e alcune fotografie.",
     "cta": "Prenota il vinile"
   },
 
@@ -26,14 +26,14 @@
   "product": {
     "format": "12 pollici",
     "speed": "33 giri",
-    "color": "",
-    "color_hex": "",
+    "color": "rosso",
+    "color_hex": "#9E1B1B",
     "_color_help": "color: nome del colore (es. 'rosso trasparente'), vuoto finché non è deciso. color_hex: tinta per l'illustrazione del disco (es. #8A1C1C), facoltativa.",
     "cover": "Copertina originale dell'album",
     "insert": "Inserto con i testi e alcune fotografie",
     "edition": 100,
     "edition_provisional": true,
-    "numbered": "da confermare",
+    "numbered": "sì",
     "_numbered_help": "Scrivere 'sì' quando la numerazione delle copie è confermata, 'no' se non si fa. Con 'da confermare' compare come segnaposto.",
     "vinyl_image": "",
     "vinyl_image_kind": "",
@@ -83,7 +83,7 @@
       "enabled": true,
       "shipping": true,
       "copies": 1,
-      "includes": ["Una copia del vinile colorato", "L'album completo, 11 brani", "Inserto con i testi e le fotografie", "Numerazione della copia, se confermata"]
+      "includes": ["Una copia del vinile rosso", "L'album completo, 11 brani", "Inserto con i testi e le fotografie", "Copia numerata"]
     },
     {
       "id": "supporter",
