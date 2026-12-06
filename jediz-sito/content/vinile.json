@@ -1,0 +1,157 @@
+{
+  "_help": "Campagna del vinile di Dr. Jediz & Mr. I (pagina /vinile/). Tutto quello che cambia (prezzo, obiettivo, colore, quantità, date, immagini, pagamento) sta qui o nel pannello, sezione Vinile. Titolo, data di uscita, copertina, brani e durate si prendono dall'album in releases.json: non vanno ripetuti qui. I campi vuoti compaiono sul sito come segnaposto blu 'da inserire'. Valori segnati 'provvisorio': da confermare dopo il preventivo.",
+  "album": "dr-jediz-mr-i",
+  "status": "bozza",
+  "_status_help": "bozza = pagina non indicizzata e fuori dalla sitemap (anteprima interna) · interesse = raccolta di interesse aperta, nessun pagamento · attiva = raccolta con pagamento aperta (serve payment.checkout_endpoint) · raggiunto = obiettivo raggiunto · chiusa = campagna finita.",
+  "model": "interesse",
+  "_model_help": "interesse = raccolta di interesse senza pagamento (l'unico modello attivo oggi) · tutto_o_niente = si paga solo se si raggiunge l'obiettivo, tramite piattaforma o checkout · preordine = pagamento subito, produzione dopo. Se il modello chiede un pagamento ma payment.checkout_endpoint è vuoto, la pagina resta in modalità interesse e il build lo segnala.",
+
+  "hero": {
+    "kicker": "Prima edizione in vinile",
+    "claim": "Il disco, questa volta, lo puoi tenere in mano.",
+    "lede": "Vinile rosso da 12 pollici, in copie numerate. Gli undici brani dell'album, la copertina originale e un inserto con i testi e alcune fotografie.",
+    "cta": "Prenota il vinile"
+  },
+
+  "story": {
+    "title": "Dalla musica all'oggetto",
+    "paragraphs": [
+      "Dr. Jediz & Mr. I è uscito il 1° maggio 2026, dopo circa tre anni di lavoro. Finora è esistito solo in streaming.",
+      "Adesso vorrei farlo diventare una cosa che si può ascoltare, tenere su uno scaffale e prestare a qualcuno.",
+      "Questa prima edizione è pensata per chi ha seguito il disco e ne vuole una copia fisica. La musica c'è già: si tratta di stamparla. La produzione parte quando la campagna raggiunge l'obiettivo."
+    ],
+    "photo": "assets/img/foto/jediz-drj-01.jpg"
+  },
+
+  "product": {
+    "format": "12 pollici",
+    "speed": "33 giri",
+    "color": "rosso",
+    "color_hex": "#9E1B1B",
+    "_color_help": "color: nome del colore (es. 'rosso trasparente'), vuoto finché non è deciso. color_hex: tinta per l'illustrazione del disco (es. #8A1C1C), facoltativa.",
+    "cover": "Copertina originale dell'album",
+    "insert": "Inserto con i testi e alcune fotografie",
+    "edition": 100,
+    "edition_provisional": true,
+    "numbered": "sì",
+    "_numbered_help": "Scrivere 'sì' quando la numerazione delle copie è confermata, 'no' se non si fa. Con 'da confermare' compare come segnaposto.",
+    "vinyl_image": "",
+    "vinyl_image_kind": "",
+    "_vinyl_image_help": "Immagine del vinile (jpg/webp in assets/uploads). vinyl_image_kind: 'foto' se è una foto del disco stampato, 'render' se è un concept (il sito scrive 'Render, non è una foto del prodotto finito'). Finché è vuota, il sito disegna un disco stilizzato dichiarato come illustrazione.",
+    "vinyl_image_alt": ""
+  },
+
+  "sides": {
+    "provisional": true,
+    "A": [1, 2, 3, 4, 5, 6],
+    "B": [7, 8, 9, 10, 11],
+    "_help": "Numeri dei brani (1-11) per ciascun lato. Divisione provvisoria: quella definitiva la stabilisce lo stampatore in base alle durate."
+  },
+
+  "price": 35,
+  "currency": "EUR",
+  "shipping": {
+    "price": null,
+    "note": "Spedizione esclusa: il costo si aggiunge al prezzo e viene indicato prima della conferma.",
+    "_help": "price: costo della spedizione in euro (numero). Vuoto (null) = da definire."
+  },
+
+  "goal": {
+    "target": 2000,
+    "provisional": true,
+    "note": "Obiettivo provvisorio: si conferma con il preventivo definitivo della stampa."
+  },
+
+  "progress": {
+    "source": "nessuna",
+    "_source_help": "nessuna = raccolta non aperta, la pagina non mostra cifre · manuale = cifre scritte qui sotto (aggiornare a mano con la data) · api = la pagina legge le cifre da progress.endpoint (vedi docs/vinile-backend.md). Mai cifre stimate o di prova.",
+    "endpoint": "",
+    "raised": null,
+    "backers": null,
+    "copies_reserved": null,
+    "updated": ""
+  },
+
+  "deadline": "",
+  "delivery_estimate": "",
+
+  "rewards": [
+    {
+      "id": "vinile",
+      "title": "Vinile",
+      "price": 35,
+      "enabled": true,
+      "shipping": true,
+      "copies": 1,
+      "includes": ["Una copia del vinile rosso", "L'album completo, 11 brani", "Inserto con i testi e le fotografie", "Copia numerata"]
+    },
+    {
+      "id": "supporter",
+      "title": "Supporter digitale",
+      "price": 5,
+      "enabled": false,
+      "shipping": false,
+      "copies": 0,
+      "includes": [""],
+      "_help": "Facoltativa, spenta. Cosa riceve chi sceglie questa opzione: da definire prima di attivarla."
+    },
+    {
+      "id": "autografato",
+      "title": "Vinile autografato",
+      "price": 45,
+      "enabled": false,
+      "shipping": true,
+      "copies": 1,
+      "includes": ["Una copia del vinile, firmata da Jediz", "Inserto con i testi e le fotografie"]
+    },
+    {
+      "id": "dedica",
+      "title": "Vinile con dedica",
+      "price": 50,
+      "enabled": false,
+      "shipping": true,
+      "copies": 1,
+      "includes": ["Una copia del vinile con una dedica scritta a mano da Jediz", "Inserto con i testi e le fotografie"]
+    }
+  ],
+
+  "form": {
+    "endpoint": "",
+    "_endpoint_help": "Indirizzo che riceve le prenotazioni (es. /api/vinile/prenota, vedi docs/vinile-backend.md). Finché è vuoto, il modulo apre l'app di posta di chi prenota con la richiesta già scritta, indirizzata a form.email: il sito non salva niente.",
+    "email": "management.jediz@gmail.com",
+    "max_copies": 3,
+    "_max_copies_help": "Copie massime per richiesta. Valore provvisorio."
+  },
+
+  "payment": {
+    "provider": "",
+    "checkout_endpoint": "",
+    "_help": "Vuoto: nessun pagamento attivo. Si compila solo dopo aver configurato e provato in modalità test un checkout sicuro (es. Stripe Checkout via Cloudflare Pages Function). Mai chiavi qui: stanno nelle variabili d'ambiente di Cloudflare."
+  },
+
+  "legal": {
+    "privacy_url": "",
+    "terms_url": "",
+    "shipping_url": "",
+    "refunds_url": "",
+    "crowdfunding_url": "",
+    "_help": "Link alle pagine (o PDF) con informativa privacy, condizioni di vendita, spedizioni, rimborsi, regole della campagna. Da completare prima dell'apertura commerciale."
+  },
+
+  "faq": [
+    { "q": "Quando verrà prodotto il vinile?", "a": "Quando la campagna raggiunge l'obiettivo e il preventivo della stampa è confermato. La data non è ancora fissata: la scriviamo qui appena c'è." },
+    { "q": "Quando riceverò la mia copia?", "auto": "delivery", "a": "", "_a_help": "Lasciare vuoto finché non c'è una stima: la pagina mostra 'delivery_estimate' se compilato, altrimenti dice che la data non è ancora definita." },
+    { "q": "Il disco è già stato prodotto?", "a": "No. L'album è uscito in digitale il 1° maggio 2026; il vinile si stampa dopo la campagna." },
+    { "q": "Quante copie saranno realizzate?", "auto": "copies", "a": "" },
+    { "q": "Il vinile sarà colorato?", "auto": "color", "a": "" },
+    { "q": "La spedizione è inclusa nel prezzo?", "auto": "shipping", "a": "" },
+    { "q": "Cosa succede se la campagna non raggiunge l'obiettivo?", "auto": "model", "a": "", "by_model": {
+      "interesse": "Per ora raccogliamo solo prenotazioni non vincolanti: nessuno paga niente. Se le prenotazioni non bastano, il vinile non si stampa e lo scriviamo qui e a chi ha prenotato.",
+      "tutto_o_niente": "La produzione non parte. I contributi vengono gestiti secondo le condizioni della piattaforma o del sistema di pagamento usato per la campagna, indicate nelle condizioni qui sotto.",
+      "preordine": "Le condizioni per questo caso sono nelle condizioni di vendita qui sotto."
+    } },
+    { "q": "Posso prenotare più di una copia?", "auto": "multiple", "a": "" },
+    { "q": "Come verranno utilizzati i fondi raccolti?", "a": "Per pagare la produzione del vinile: stampa del disco, copertina e inserto. Il dettaglio arriva con il preventivo definitivo." }
+  ],
+  "_faq_help": "Le risposte vuote si compilano da sole con i dati di questa pagina (copie, colore, spedizione, copie per richiesta). Per scrivere una risposta diversa, compilare 'a'."
+}

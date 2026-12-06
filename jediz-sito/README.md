@@ -15,6 +15,7 @@ content/        ← i contenuti (è l'unica cartella da toccare di solito)
   texts.json      testi, estratti
   photos.json     foto
   bio.json        bio breve ed estesa
+  vinile.json     campagna del vinile di Dr. Jediz & Mr. I (pagina /vinile/)
   i18n/           traduzioni: en.json, es.json, fr.json, pt-br.json
 assets/         font, immagini, PDF (assets/docs), audio (assets/audio)
 src/            CSS e JS del sito
@@ -22,7 +23,7 @@ admin/          pannello di gestione (facoltativo)
 build.mjs       generatore
 ```
 
-Pagine: `/` · `/musica/` · `/live/` · `/video/` · `/archivio/` · `/cinema/` · `/testi/` · `/foto/` · `/bio/` · `/contatti/` · `404`.
+Pagine: `/` · `/musica/` · `/live/` · `/video/` · `/archivio/` · `/cinema/` · `/testi/` · `/foto/` · `/bio/` · `/contatti/` · `404`. Più `/vinile/` (campagna del vinile, solo in italiano, fuori dal menu; `/vinyl` porta lì).
 Il generatore produce anche `sitemap.xml`, `robots.txt`, meta Open Graph, dati strutturati (artista, album, concerti) e `_headers` per la cache.
 
 ## Dove sta il sito
@@ -64,6 +65,15 @@ Esempi:
 - [ ] Date del tour estivo 2026 (`live.json`)
 
 **Novità in home:** in Media, spuntare "In home, tra le Novità" sulle uscite da mettere in evidenza (compaiono le 4 più recenti).
+
+## Vinile (campagna)
+
+Pagina `/vinile/`, dati in `content/vinile.json` (pannello: **Vinile**). Titolo, data, copertina, brani e durate vengono dall'album in `releases.json`.
+
+- `status: "bozza"` → pagina con `noindex`, fuori da sitemap e menu. Con `interesse` o `attiva` entra in sitemap.
+- Nessun pagamento attivo. Senza `form.endpoint` il modulo apre l'app di posta di chi prenota (il sito non salva niente).
+- Le cifre dell'obiettivo compaiono solo da dati reali (`progress.source`: `manuale` con data, oppure `api`).
+- Cosa manca per raccogliere prenotazioni o pagamenti: `docs/vinile-backend.md`.
 
 ## Lingue
 
