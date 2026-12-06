@@ -185,6 +185,134 @@ collections:
                   - { name: audio, label: "File audio completo (mp3)", widget: file, required: false, media_folder: "/jediz-sito/assets/audio", public_folder: "assets/audio" }
                   - { name: preview, label: "Anteprima (link)", widget: string, required: false }
 
+  - name: "vinile"
+    label: "Vinile"
+    files:
+      - name: "vinile"
+        label: "Campagna vinile Dr. Jediz & Mr. I"
+        file: "jediz-sito/content/vinile.json"
+        fields:
+          - { name: album, label: "Album (slug in Musica)", widget: string, default: "dr-jediz-mr-i" }
+          - { name: status, label: "Stato della campagna", widget: select, options: [{ label: "Bozza (non indicizzata)", value: "bozza" }, { label: "Prenotazioni di interesse aperte", value: "interesse" }, { label: "Raccolta con pagamento aperta", value: "attiva" }, { label: "Obiettivo raggiunto", value: "raggiunto" }, { label: "Chiusa", value: "chiusa" }] }
+          - { name: model, label: "Modello", widget: select, options: [{ label: "Raccolta di interesse (nessun pagamento)", value: "interesse" }, { label: "Tutto o niente", value: "tutto_o_niente" }, { label: "Preordine diretto", value: "preordine" }], hint: "Il pagamento si attiva solo con un checkout configurato (vedi docs/vinile-backend.md)." }
+          - name: hero
+            label: "Apertura"
+            widget: object
+            fields:
+              - { name: kicker, label: "Riga sopra il titolo", widget: string }
+              - { name: claim, label: "Frase", widget: string }
+              - { name: lede, label: "Descrizione breve", widget: text }
+              - { name: cta, label: "Testo del pulsante", widget: string }
+          - name: story
+            label: "Il progetto"
+            widget: object
+            fields:
+              - { name: title, label: "Titolo", widget: string }
+              - { name: paragraphs, label: "Paragrafi", widget: list, field: { name: p, label: "Paragrafo", widget: text } }
+              - { name: photo, label: "Foto (percorso di una foto della pagina Foto)", widget: string, required: false }
+          - name: product
+            label: "Il vinile"
+            widget: object
+            fields:
+              - { name: format, label: "Formato", widget: string }
+              - { name: speed, label: "Velocità", widget: string }
+              - { name: color, label: "Colore del disco (vuoto = da definire)", widget: string, required: false }
+              - { name: color_hex, label: "Tinta per l'illustrazione (es. #8A1C1C)", widget: string, required: false }
+              - { name: cover, label: "Copertina", widget: string }
+              - { name: insert, label: "Inserto", widget: string }
+              - { name: edition, label: "Tiratura (copie)", widget: number, value_type: int }
+              - { name: edition_provisional, label: "Tiratura provvisoria", widget: boolean, required: false }
+              - { name: numbered, label: "Numerazione (sì / no / da confermare)", widget: string }
+              - { name: vinyl_image, label: "Immagine del vinile", widget: image, required: false }
+              - { name: vinyl_image_kind, label: "L'immagine è…", widget: select, required: false, options: [{ label: "Foto del disco stampato", value: "foto" }, { label: "Render / concept", value: "render" }] }
+              - { name: vinyl_image_alt, label: "Descrizione dell'immagine", widget: string, required: false }
+          - name: sides
+            label: "Lati del disco"
+            widget: object
+            fields:
+              - { name: provisional, label: "Divisione provvisoria", widget: boolean, required: false }
+              - { name: A, label: "Lato A (numeri dei brani)", widget: list, field: { name: n, label: "Brano", widget: number, value_type: int } }
+              - { name: B, label: "Lato B (numeri dei brani)", widget: list, field: { name: n, label: "Brano", widget: number, value_type: int } }
+          - { name: price, label: "Prezzo (euro)", widget: number, value_type: float }
+          - { name: currency, label: "Valuta", widget: hidden, default: "EUR" }
+          - name: shipping
+            label: "Spedizione"
+            widget: object
+            fields:
+              - { name: price, label: "Costo (euro, vuoto = da definire)", widget: number, value_type: float, required: false }
+              - { name: note, label: "Nota", widget: string }
+          - name: goal
+            label: "Obiettivo"
+            widget: object
+            fields:
+              - { name: target, label: "Obiettivo (euro)", widget: number, value_type: int }
+              - { name: provisional, label: "Obiettivo provvisorio", widget: boolean, required: false }
+              - { name: note, label: "Nota", widget: string, required: false }
+          - name: progress
+            label: "Avanzamento (solo dati reali)"
+            widget: object
+            fields:
+              - { name: source, label: "Fonte delle cifre", widget: select, options: [{ label: "Nessuna (raccolta non aperta)", value: "nessuna" }, { label: "Manuale (con data)", value: "manuale" }, { label: "Automatica (endpoint)", value: "api" }] }
+              - { name: endpoint, label: "Endpoint (solo per Automatica)", widget: string, required: false }
+              - { name: raised, label: "Importo (euro)", widget: number, value_type: float, required: false }
+              - { name: backers, label: "Prenotazioni", widget: number, value_type: int, required: false }
+              - { name: copies_reserved, label: "Copie prenotate", widget: number, value_type: int, required: false }
+              - { name: updated, label: "Aggiornato al (AAAA-MM-GG)", widget: string, required: false }
+          - { name: deadline, label: "Chiusura della campagna (AAAA-MM-GG)", widget: string, required: false }
+          - { name: delivery_estimate, label: "Stima di consegna (testo)", widget: string, required: false }
+          - name: rewards
+            label: "Ricompense"
+            label_singular: "Ricompensa"
+            widget: list
+            summary: "{{fields.title}} — {{fields.price}} € ({{fields.enabled}})"
+            fields:
+              - { name: id, label: "ID", widget: string }
+              - { name: title, label: "Titolo", widget: string }
+              - { name: price, label: "Prezzo (euro)", widget: number, value_type: float }
+              - { name: enabled, label: "Attiva", widget: boolean, required: false }
+              - { name: shipping, label: "Va spedita", widget: boolean, required: false }
+              - { name: copies, label: "Copie di vinile incluse", widget: number, value_type: int }
+              - { name: includes, label: "Cosa include", widget: list, field: { name: x, label: "Voce", widget: string, required: false } }
+          - name: form
+            label: "Modulo di prenotazione"
+            widget: object
+            fields:
+              - { name: endpoint, label: "Endpoint (vuoto = il modulo apre l'app di posta)", widget: string, required: false }
+              - { name: email, label: "Email che riceve le richieste", widget: string }
+              - { name: max_copies, label: "Copie massime per richiesta", widget: number, value_type: int }
+          - name: payment
+            label: "Pagamento (non attivo)"
+            widget: object
+            fields:
+              - { name: provider, label: "Servizio", widget: string, required: false }
+              - { name: checkout_endpoint, label: "Endpoint del checkout", widget: string, required: false, hint: "Mai chiavi qui: vanno nelle variabili d'ambiente di Cloudflare." }
+          - name: legal
+            label: "Condizioni"
+            widget: object
+            fields:
+              - { name: privacy_url, label: "Informativa privacy (link)", widget: string, required: false }
+              - { name: terms_url, label: "Condizioni di vendita (link)", widget: string, required: false }
+              - { name: shipping_url, label: "Spedizioni (link)", widget: string, required: false }
+              - { name: refunds_url, label: "Rimborsi (link)", widget: string, required: false }
+              - { name: crowdfunding_url, label: "Regole della campagna (link)", widget: string, required: false }
+          - name: faq
+            label: "Domande"
+            label_singular: "Domanda"
+            widget: list
+            summary: "{{fields.q}}"
+            fields:
+              - { name: q, label: "Domanda", widget: string }
+              - { name: a, label: "Risposta (vuota = scritta dai dati della pagina, se prevista)", widget: text, required: false }
+              - { name: auto, label: "Risposta automatica", widget: hidden, required: false }
+              - name: by_model
+                label: "Risposte per modello"
+                widget: object
+                required: false
+                fields:
+                  - { name: interesse, label: "Raccolta di interesse", widget: text, required: false }
+                  - { name: tutto_o_niente, label: "Tutto o niente", widget: text, required: false }
+                  - { name: preordine, label: "Preordine", widget: text, required: false }
+
   - name: "media"
     label: "Media"
     files:

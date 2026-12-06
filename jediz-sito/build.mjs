@@ -100,7 +100,8 @@ const abs = (p) => site.url.replace(/\/$/, "") + "/" + p.replace(/^\//, "");
 
 // ---------- dati derivati ----------
 const album = releases.find((r) => r.featured) || releases[0];
-const albumSec = album.tracks.reduce((a, t) => a + toSec(t.duration), 0);
+const albumSecOf = (r) => r.tracks.reduce((a, t) => a + toSec(t.duration), 0);
+const albumSec = albumSecOf(album);
 const datesSorted = [...live.dates].sort((a, b) => a.date.localeCompare(b.date));
 const upcoming = datesSorted.filter((d) => d.date >= todayRome);
 const past = datesSorted.filter((d) => d.date < todayRome).reverse();
@@ -371,13 +372,13 @@ const js = readFileSync(join(ROOT, "src", "site.js"), "utf8");
 const ver = (t) => createHash("sha1").update(t).digest("hex").slice(0, 8);
 const OG_VER = ver(readFileSync(join(ROOT, "assets/img/og.png")));
 
-function layout(pageId, { title, description, theme = "t-paper", body, jsonld, ogPath = "" }) {
+function layout(pageId, { title, description, theme = "t-paper", body, jsonld, ogPath = "", head = "", og = null, fullTitle: forcedTitle = "", bodyClass = "" }) {
   const c = ctx(pageId);
   const page = PAGES.find((p) => p.id === pageId);
   const rel = (l) => l.dir + (page ? (page.path ? page.path + "/" : "") : ogPath);
   const canonical = abs(rel(L));
   const alternates = page ? LANGS.map((l) => `<link rel="alternate" hreflang="${l.html}" href="${abs(rel(l))}">`).join("") + `<link rel="alternate" hreflang="x-default" href="${abs(rel(LANGS[0]))}">` : "";
-  const fullTitle = pageId === "home" ? `${site.name} — ${T("Musica, live, materiali")}` : `${title} — ${site.name}`;
+  const fullTitle = forcedTitle || (pageId === "home" ? `${site.name} — ${T("Musica, live, materiali")}` : `${title} — ${site.name}`);
   const langMenu = PREVIEW ? "" : `<details class="lang-sw"><summary class="mono" aria-label="${T("Lingua")}: ${L.name}">${L.short}</summary><ul>${LANGS.map((l) => `<li><a href="${c.inLang(l)}" hreflang="${l.html}" lang="${l.html}"${l === L ? ' aria-current="true"' : ""}><span class="mono">${l.short}</span>${l.name}</a></li>`).join("")}</ul></details>`;
   const uiJs = { preview: T("Anteprima 30″"), noAudio: T("Audio non ancora caricato per questo brano."), playErr: T("Riproduzione non disponibile qui. Ascolta il brano sulle piattaforme qui sotto."), pause: T("Pausa"), play: T("Riproduci"), copied: T("Copiato"), page: T("Pagina"), menu: T("Menu"), close: T("Chiudi") };
   const nav = NAV.map((p) => `<li><a href="${c.to(p.id)}" data-n="${esc(p.n || "")}"${p.id === pageId ? ' aria-current="page"' : ""}>${p.label}</a></li>`).join("");
@@ -401,20 +402,23 @@ ${alternates}
 <meta property="og:title" content="${esc(fullTitle)}">
 <meta property="og:description" content="${esc(description || site.description)}">
 <meta property="og:url" content="${canonical}">
-<meta property="og:image" content="${abs("assets/img/og.png")}?v=${OG_VER}">
+${og ? `<meta property="og:image" content="${esc(og.src)}">
+<meta property="og:image:alt" content="${esc(og.alt)}">
+<meta name="twitter:image" content="${esc(og.src)}">
+<meta property="og:image:width" content="${og.w}"><meta property="og:image:height" content="${og.h}">` : `<meta property="og:image" content="${abs("assets/img/og.png")}?v=${OG_VER}">
 <meta property="og:image:alt" content="JEDIZ">
 <meta name="twitter:image" content="${abs("assets/img/og.png")}?v=${OG_VER}">
-<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">`}
 <meta property="og:locale" content="${L.og}">${LANGS.filter((l) => l !== L).map((l) => `<meta property="og:locale:alternate" content="${l.og}">`).join("")}
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${c.asset("assets/img/favicon.svg")}" type="image/svg+xml">
 <link rel="icon" href="${c.asset("assets/img/favicon-32.png")}" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="${c.asset("assets/img/apple-touch-icon.png")}">
-${styles}
+${head}${styles}
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>` : ""}
 ${IS_IT ? "" : `<script>window.JDZ_T=${JSON.stringify(uiJs).replace(/</g, "\\u003c")}</script>`}
 </head>
-<body class="${theme}">
+<body class="${theme}${bodyClass ? " " + bodyClass : ""}">
 <a class="skip" href="#main">${T("Vai al contenuto")}</a>
 <header class="site-header ${theme}">
   <div class="wrap">
@@ -979,6 +983,238 @@ const page404 = layout("404", {
   body: (c) => `<section class="band t-night"><div class="wrap stack" style="--s:24px"><p class="mono mute">404</p><h1 class="serif" style="font-size:var(--step-4);line-height:.95">${T("<span class=\"it\">Qui</span> non c'è niente.")}</h1><div class="links-row"><a class="link-arrow" href="${c.to("home")}">${T("Home")}</a><a class="link-arrow" href="${c.to("musica")}">${T("Musica")}</a><a class="link-arrow" href="${c.to("contatti")}">${T("Contatti")}</a></div></div></section>`,
 });
 
+// ---------- vinile (campagna Dr. Jediz & Mr. I) ----------
+// Dati in content/vinile.json (pannello: Vinile). Titolo, data, copertina e brani vengono dall'album in releases.json.
+// Pagina solo in italiano per ora: /vinile/ (anche /vinyl porta qui). Con status "bozza" non è indicizzata né in sitemap.
+const vinile = IS_IT && existsSync(join(ROOT, "content", "vinile.json")) ? load("vinile.json") : null;
+let pageVinile = "";
+const V_STATUS = { bozza: "Anteprima · campagna non ancora aperta", interesse: "Prenotazioni aperte · nessun pagamento", attiva: "Campagna aperta", raggiunto: "Obiettivo raggiunto", chiusa: "Campagna chiusa" };
+if (vinile) {
+  const v = vinile;
+  const warn = (m) => console.warn(`  ! vinile: ${m}`);
+  const rel = releases.find((r) => r.slug === v.album) || album;
+  const pr = v.product || {};
+  const eur = (n) => (n == null || n === "" ? "" : new Intl.NumberFormat("it-IT", { style: "currency", currency: v.currency || "EUR", useGrouping: "always", maximumFractionDigits: Number(n) % 1 ? 2 : 0 }).format(Number(n)));
+  if (!V_STATUS[v.status]) warn(`status "${v.status}" sconosciuto (uso "bozza")`);
+  const status = V_STATUS[v.status] ? v.status : "bozza";
+  // modello: il pagamento si attiva solo con un checkout configurato e la campagna "attiva"
+  const wantsPay = ["tutto_o_niente", "preordine"].includes(v.model);
+  const canPay = wantsPay && !!(v.payment && v.payment.checkout_endpoint) && status === "attiva";
+  if (wantsPay && !canPay) warn(`modello "${v.model}" senza checkout attivo: la pagina resta in modalità interesse (nessun pagamento)`);
+  const mode = canPay ? "pagamento" : "interesse";
+  const faqModel = canPay ? v.model : "interesse";
+  const closed = ["chiusa"].includes(status);
+  // lati del disco: ogni brano una volta sola
+  const nTr = rel.tracks.length;
+  const sides = ["A", "B"].map((k) => ({ k, nums: ((v.sides || {})[k] || []).filter((n) => n >= 1 && n <= nTr) }));
+  const used = sides.flatMap((s) => s.nums);
+  if (used.length !== nTr || new Set(used).size !== nTr) warn(`i lati A/B non contengono tutti gli ${nTr} brani una volta sola`);
+  const rewards = (v.rewards || []).filter((r) => r.enabled);
+  if (!rewards.length) warn("nessuna ricompensa attiva");
+  const main = rewards[0] || { id: "vinile", title: "Vinile", price: v.price, copies: 1, shipping: true, includes: [] };
+  const edition = pr.edition ? `${pr.edition} ${T("copie")}` : "";
+  const numbered = /^s[iì]$/i.test(pr.numbered || "") ? T("Sì") : /^no$/i.test(pr.numbered || "") ? T("No") : "";
+  const shipTxt = v.shipping && v.shipping.price != null && v.shipping.price !== "" ? T("Spedizione {x}, a parte", { x: eur(v.shipping.price) }) : T("Spedizione esclusa");
+  const prov = `<span class="v-prov mono">${T("provvisorio")}</span>`;
+  const photo = photosData.photos.find((p) => p.src === (v.story || {}).photo);
+  const coverSrc = (c) => (rel.cover ? c.asset(rel.cover) : "");
+  const lnk = (url, label) => (url ? `<a class="link-arrow${isExt(url) ? " ext" : ""}" href="${esc(url)}"${isExt(url) ? ' target="_blank" rel="noopener"' : ""}>${esc(label)}</a>` : `<span class="ph-link"><span class="mono">${esc(label)}</span> ${ph()}</span>`);
+  // FAQ: le risposte vuote si scrivono dai dati della pagina
+  const auto = {
+    delivery: () => (v.delivery_estimate ? T("Stima attuale: {x}.", { x: v.delivery_estimate }) : T("Non c'è ancora una data: dipende dai tempi di stampa, che sapremo con il preventivo. La scriviamo qui appena è certa.")),
+    copies: () => (pr.edition ? `${T("La tiratura prevista è di {n} copie.", { n: pr.edition })}${pr.edition_provisional ? ` ${T("Il numero definitivo dipende dal preventivo.")}` : ""}` : T("Il numero di copie non è ancora definito.")),
+    color: () => (pr.color ? T("Sì: {x}.", { x: pr.color }) : T("Sì. Il colore del disco non è ancora deciso.")),
+    shipping: () => (v.shipping && v.shipping.price != null && v.shipping.price !== "" ? T("No. La spedizione costa {x} e si aggiunge al prezzo.", { x: eur(v.shipping.price) }) : T("No. Il costo della spedizione si aggiunge al prezzo e viene indicato prima della conferma.")),
+    multiple: () => T("Sì, fino a {n} copie per richiesta. Per quantità diverse, scrivici.", { n: (v.form || {}).max_copies || 1 }),
+    model: (f) => (f.by_model || {})[faqModel] || "",
+  };
+  const faq = (v.faq || []).map((f) => ({ q: f.q, a: f.a && f.a.trim() ? f.a : f.auto && auto[f.auto] ? auto[f.auto](f) : "" }));
+  // avanzamento: solo dati reali (manuali con data, o letti da un endpoint). Nessuna cifra se la raccolta non è aperta.
+  const pg = v.progress || {};
+  const src = ["manuale", "api"].includes(pg.source) ? pg.source : "nessuna";
+  const target = Number((v.goal || {}).target) || 0;
+  const man = src === "manuale" ? { raised: pg.raised, backers: pg.backers, copies: pg.copies_reserved } : {};
+  const has = (x) => x != null && x !== "";
+  const pct = has(man.raised) && target ? Math.round((Number(man.raised) / target) * 100) : null;
+  const left = has(man.copies) && pr.edition ? Math.max(0, pr.edition - Number(man.copies)) : null;
+  const raisedLabel = mode === "interesse" ? T("Prenotato, non vincolante") : T("Raccolto");
+  const progressNote = src === "nessuna" ? T("La raccolta non è ancora aperta: per ora non ci sono importi né prenotazioni da mostrare. Qui compariranno le cifre reali.") : src === "manuale" ? (pg.updated ? T("Dati aggiornati al {d}.", { d: dDot(pg.updated) }) : T("Dati inseriti a mano.")) : T("Dati aggiornati automaticamente.");
+  if (src === "api" && !pg.endpoint) warn("progress.source = api ma progress.endpoint è vuoto");
+  if (src === "manuale" && !pg.updated) warn("cifre manuali senza data di aggiornamento (progress.updated)");
+
+  const disc = (c) => {
+    if (pr.vinyl_image) {
+      const cap = pr.vinyl_image_kind === "foto" ? T("Foto del vinile") : T("Render: non è una foto del prodotto finito.");
+      return `<figure class="v-visual has-photo"><img src="${esc(img(c, pr.vinyl_image, 1600))}" alt="${esc(pr.vinyl_image_alt || T("Vinile di {t}", { t: rel.title }))}" width="1200" height="1200" decoding="async"><figcaption class="mono mute">${cap}</figcaption></figure>`;
+    }
+    const tint = /^#[0-9a-f]{6}$/i.test(pr.color_hex || "") ? ` style="--disc:${esc(pr.color_hex)}"` : "";
+    return `<figure class="v-visual" data-vinyl>
+      <div class="v-stage">
+        <div class="v-disc"${tint} aria-hidden="true"><span class="v-label">${rel.cover ? `<img src="${esc(coverSrc(c))}" alt="" width="200" height="200" decoding="async">` : ""}</span></div>
+        <div class="v-sleeve">${cover(rel, c)}</div>
+      </div>
+      <figcaption class="mono mute">${T("Illustrazione, non una foto del disco.")} ${pr.color ? T("Disco {x}.", { x: esc(pr.color) }) : T("Colore del disco da definire.")}</figcaption>
+    </figure>`;
+  };
+  const specs = [
+    [T("Formato"), esc(pr.format || "") || ph()],
+    [T("Velocità"), esc(pr.speed || "") || ph()],
+    [T("Brani"), `${nTr} · ${fmtTotal(albumSecOf(rel))}`],
+    [T("Disco"), pr.color ? `${T("Colorato")} · ${esc(pr.color)}` : `${T("Colorato")} · ${ph("colore da definire")}`],
+    [T("Copertina"), `${esc(pr.cover || "")}${(rel.credits || []).find((x) => x.role === "Copertina")?.value ? `<small class="mute">${T("di {x}", { x: esc(rel.credits.find((x) => x.role === "Copertina").value) })}</small>` : ""}`],
+    [T("Inserto"), esc(pr.insert || "") || ph()],
+    [T("Tiratura"), edition ? `${esc(edition)} ${pr.edition_provisional ? prov : ""}` : ph()],
+    [T("Numerazione"), numbered || ph("da confermare")],
+  ];
+  const trackRow = (n) => { const t = rel.tracks[n - 1]; return `<li><span class="n num">${String(n).padStart(2, "0")}</span><span class="t">${esc(t.title)}${t.feat ? `<small>feat. ${esc(t.feat)}</small>` : ""}</span><span class="d num">${esc(t.duration)}</span></li>`; };
+  const sideSec = (s) => s.nums.reduce((a, n) => a + toSec(rel.tracks[n - 1].duration), 0);
+  const stat = (k, label, value, extra = "") => `<div class="v-stat"><dt class="mono mute">${label}</dt><dd class="num" data-v="${k}">${value}</dd>${extra}</div>`;
+  const rewardCard = (r) => `<article class="v-reward" id="r-${esc(r.id)}">
+      <div class="vr-head"><h3>${esc(r.title)}</h3><p class="vr-price num">${eur(r.price)}</p></div>
+      <ul class="vr-inc">${(r.includes || []).map((x) => `<li>${x ? esc(x) : ph("contenuto da definire")}</li>`).join("")}</ul>
+      <p class="mono mute vr-ship">${r.shipping ? shipTxt : T("Niente da spedire")}</p>
+      ${closed ? "" : `<a class="btn-mail vr-pick" href="#prenota" data-reward="${esc(r.id)}">${rewards.length > 1 ? T("Scegli") : esc(v.hero.cta || T("Prenota il vinile"))}</a>`}
+    </article>`;
+  const maxC = Math.max(1, Number((v.form || {}).max_copies) || 1);
+  const mailTo = (v.form || {}).email || site.contacts.find((k) => k.id === "info")?.email || "";
+  const endpoint = canPay ? v.payment.checkout_endpoint : (v.form || {}).endpoint || "";
+  if (!endpoint && !mailTo) warn("né form.endpoint né form.email: il modulo non può inviare");
+  const rewardsJson = JSON.stringify(rewards.map((r) => ({ id: r.id, title: r.title, price: r.price, copies: r.copies, shipping: !!r.shipping }))).replace(/</g, "\\u003c");
+  const formNote = mode === "pagamento" ? T("Dopo questo passaggio si apre il pagamento sicuro. Il sito non vede né conserva i dati della carta.") : endpoint ? T("È una prenotazione non vincolante: non paghi niente adesso. Ti scriviamo quando si apre il pagamento.") : T("È una prenotazione non vincolante: non paghi niente adesso. Il pulsante apre la tua app di posta con la richiesta già scritta: arriva quando premi Invia. Il sito non salva i tuoi dati.");
+  const submitLabel = mode === "pagamento" ? T("Continua al pagamento") : T("Prenota, senza pagare");
+  const legal = v.legal || {};
+  const ogSrc = rel.cover ? (isExt(rel.cover) ? rel.cover : abs(rel.cover)) : "";
+
+  pageVinile = layout("vinile", {
+    theme: "t-night",
+    bodyClass: closed ? "" : "has-v-sticky",
+    ogPath: "vinile/",
+    fullTitle: `${rel.title} — ${T("Vinile in edizione limitata")} | Jediz`,
+    title: T("Vinile"),
+    description: T("Prenota la prima edizione in vinile colorato di {t}, l'album di Jediz uscito il {d}. {n} brani, inserto con testi e fotografie, tiratura limitata.", { t: rel.title, d: dLong(rel.date).replace(/^\S+ /, ""), n: nTr }),
+    og: ogSrc ? { src: ogSrc, alt: T("Copertina di {t}", { t: rel.title }), w: 600, h: 600 } : null,
+    head: status === "bozza" ? '<meta name="robots" content="noindex, nofollow">\n' : "",
+    body: (c) => `
+<section class="band t-night v-hero" aria-labelledby="h-vinile">
+  <div class="wrap v-hero-grid">
+    <div class="v-hero-head">
+      <nav class="crumbs mono" aria-label="${T("Percorso")}"><a href="${c.to("home")}">Jediz</a><span aria-hidden="true">/</span><a href="${c.to("musica")}">${T("Musica")}</a><span aria-hidden="true">/</span><span>${T("Vinile")}</span></nav>
+      <p class="mono v-kicker">${esc(v.hero.kicker)}</p>
+      <h1 id="h-vinile" class="v-title">${esc(rel.title).replace(" &amp; ", ' <span class="it">&amp; ')}${rel.title.includes(" & ") ? "</span>" : ""}<span class="v-by mono">Jediz · ${T("Album")} · ${year(rel.date)}</span></h1>
+    </div>
+    ${disc(c)}
+    <div class="v-hero-body">
+      <p class="v-claim">${esc(v.hero.claim)}</p>
+      <p class="v-lede">${esc(v.hero.lede)}</p>
+      <dl class="v-facts">
+        <div><dt class="mono mute">${T("Prezzo")}</dt><dd class="num">${eur(v.price)}<small class="mono mute">${shipTxt}</small></dd></div>
+        <div><dt class="mono mute">${T("Tiratura")}</dt><dd class="num">${pr.edition ? esc(pr.edition) : ph()}<small class="mono mute">${T("copie, edizione limitata")}${pr.edition_provisional ? ` · ${T("provvisorio")}` : ""}</small></dd></div>
+      </dl>
+      <p class="v-status mono" data-status="${esc(status)}"><span class="dot" aria-hidden="true"></span>${T(V_STATUS[status])}</p>
+      <div class="v-cta">${closed ? "" : `<a class="btn-mail" href="#prenota" data-track="vinyl_preorder_click" data-where="hero">${esc(v.hero.cta)}</a>`}<a class="link-arrow" href="${c.to("musica", "#ascolta")}">${T("Ascolta l'album")}</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="band t-paper" aria-labelledby="h-vstory">
+  <div class="wrap rail">
+    <div class="rail-meta"><span class="mono">${T("Il progetto")}</span><span class="mono mute">${T("Uscito il {d}", { d: dDot(rel.date) })}</span></div>
+    <div class="v-story">
+      <div class="stack" style="--s:20px">
+        <h2 class="serif v-h2" id="h-vstory">${esc(v.story.title)}</h2>
+        ${(v.story.paragraphs || []).map((p, i) => `<p${i === 0 ? ' class="v-first"' : ""}>${esc(p)}</p>`).join("")}
+        <p class="mono mute">— Jediz</p>
+      </div>
+      ${photo ? `<figure class="portrait v-photo"><img src="${esc(img(c, photo.src, 960))}" alt="${esc(photo.alt)}" loading="lazy" decoding="async" width="1333" height="2000"><figcaption class="mono">${[photo.caption, photo.date, photo.credit && `${T("foto")} ${photo.credit}`].filter(Boolean).map(esc).join(" · ")}</figcaption></figure>` : ""}
+    </div>
+  </div>
+</section>
+
+<section class="band t-paper v-sheet-band" aria-labelledby="h-vspec">
+  <div class="wrap">
+    ${secHead({ label: T("Il vinile"), meta: [T("Scheda")], title: `<span id="h-vspec">${T("Cosa c'è dentro")}</span>`, lede: T("I dati confermati, e quelli che lo saranno dopo il preventivo.") })}
+    <dl class="v-spec">${specs.map(([k, x], i) => `<div><dt class="mono"><span class="mute num">${String(i + 1).padStart(2, "0")}</span>${k}</dt><dd>${x}</dd></div>`).join("")}</dl>
+  </div>
+</section>
+
+<section class="band t-night" aria-labelledby="h-vtracks">
+  <div class="wrap">
+    ${secHead({ label: T("Tracklist"), meta: [T("{n} brani", { n: nTr }), fmtTotal(albumSecOf(rel))], title: `<span id="h-vtracks">${T("Lato A, lato B")}</span>`, lede: v.sides.provisional ? T("Divisione provvisoria: quella definitiva la decide lo stampatore, in base alle durate.") : "" })}
+    <div class="v-sides">${sides.map((s) => `<div class="v-side"><p class="v-side-h"><span class="serif">${T("Lato")} ${s.k}</span><span class="mono mute num">${fmtTotal(sideSec(s))}</span></p><ol class="v-tracks">${s.nums.map(trackRow).join("")}</ol></div>`).join("")}</div>
+  </div>
+</section>
+
+<section class="band t-paper" aria-labelledby="h-vgoal">
+  <div class="wrap rail">
+    <div class="rail-meta"><span class="mono" id="h-vgoal">${T("Obiettivo")}</span><span class="mono mute">${T(V_STATUS[status])}</span></div>
+    <div class="v-goal" data-progress data-source="${esc(src)}"${src === "api" && pg.endpoint ? ` data-endpoint="${esc(pg.endpoint)}"` : ""} data-target="${target}" data-edition="${Number(pr.edition) || 0}">
+      <p class="v-goal-n"><span class="num">${eur(target)}</span>${(v.goal || {}).provisional ? prov : ""}</p>
+      <div class="v-bar" role="progressbar" aria-label="${T("Avanzamento verso l'obiettivo")}" aria-valuemin="0" aria-valuemax="100"${pct != null ? ` aria-valuenow="${Math.min(pct, 100)}" aria-valuetext="${pct}%"` : ` aria-valuetext="${T("Raccolta non aperta")}"`}><i data-v="bar" style="--p:${pct != null ? Math.min(pct, 100) : 0}%"></i></div>
+      <dl class="v-stats">
+        ${stat("raised", raisedLabel, has(man.raised) ? eur(man.raised) : "—")}
+        ${stat("pct", T("Avanzamento"), pct != null ? `${pct}%` : "—")}
+        ${stat("backers", T("Prenotazioni"), has(man.backers) ? esc(man.backers) : "—")}
+        ${stat("left", T("Copie disponibili"), left != null ? `${left} / ${pr.edition}` : "—")}
+      </dl>
+      <p class="mute v-goal-note" data-v="note">${progressNote}</p>
+      ${(v.goal || {}).note ? `<p class="mono mute">${esc(v.goal.note)}</p>` : ""}
+      ${v.deadline ? `<p class="mono">${T("Chiusura della campagna: {d}", { d: dLong(v.deadline) })}</p>` : ""}
+    </div>
+  </div>
+</section>
+
+<section class="band t-night" aria-labelledby="h-vrew">
+  <div class="wrap">
+    ${secHead({ label: T("Ricompense"), meta: [rewards.length === 1 ? T("1 opzione") : T("{n} opzioni", { n: rewards.length })], title: `<span id="h-vrew">${rewards.length > 1 ? T("Scegli la tua copia") : T("La tua copia")}</span>`, lede: v.shipping && v.shipping.note ? esc(v.shipping.note) : "" })}
+    <div class="v-rewards${rewards.length === 1 ? " one" : ""}">${rewards.map(rewardCard).join("")}</div>
+  </div>
+</section>
+
+<section class="band t-paper" id="prenota" aria-labelledby="h-vform">
+  <div class="wrap rail">
+    <div class="rail-meta"><span class="mono">${mode === "pagamento" ? T("Ordine") : T("Prenotazione")}</span><span class="mono mute">${mode === "pagamento" ? T("Pagamento sicuro") : T("Non vincolante")}</span></div>
+    ${closed ? `<p>${T("La campagna è chiusa.")}</p>` : `<div class="v-form-wrap">
+      <h2 class="serif v-h2" id="h-vform">${mode === "pagamento" ? T("Ordina il vinile") : T("Prenota la tua copia")}</h2>
+      <p class="measure">${formNote}</p>
+      <form class="v-form" novalidate data-vform data-mode="${mode}"${endpoint ? ` data-endpoint="${esc(endpoint)}"` : ""}${mailTo ? ` data-mailto="${esc(mailTo)}"` : ""} data-album="${esc(rel.title)}" data-ship="${v.shipping && has(v.shipping.price) ? Number(v.shipping.price) : ""}">
+        <script type="application/json" data-rewards>${rewardsJson}</script>
+        <div class="v-err" data-errors tabindex="-1" hidden></div>
+        ${rewards.length > 1 ? `<fieldset class="v-field v-choice"><legend class="mono">${T("Opzione")}</legend>${rewards.map((r, i) => `<label class="v-radio"><input type="radio" name="reward" value="${esc(r.id)}"${i === 0 ? " checked" : ""}><span>${esc(r.title)}</span><span class="num mute">${eur(r.price)}</span></label>`).join("")}</fieldset>` : `<input type="hidden" name="reward" value="${esc(main.id)}">`}
+        <div class="v-row">
+          <div class="v-field"><label for="v-name" class="mono">${T("Nome")}</label><input id="v-name" name="name" type="text" autocomplete="name" required maxlength="80" aria-describedby="v-name-e"><p class="v-fe" id="v-name-e"></p></div>
+          <div class="v-field"><label for="v-email" class="mono">Email</label><input id="v-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="120" aria-describedby="v-email-e"><p class="v-fe" id="v-email-e"></p></div>
+        </div>
+        <div class="v-field v-copies" data-copies-field><label for="v-copies" class="mono">${T("Copie")}</label><input id="v-copies" name="copies" type="number" inputmode="numeric" min="1" max="${maxC}" step="1" value="1" required aria-describedby="v-copies-h v-copies-e"><p class="mono mute" id="v-copies-h">${T("Massimo {n} per richiesta", { n: maxC })}</p><p class="v-fe" id="v-copies-e"></p></div>
+        <div class="v-field"><label for="v-msg" class="mono">${T("Messaggio")} <span class="mute">· ${T("facoltativo")}</span></label><textarea id="v-msg" name="message" rows="3" maxlength="500"></textarea></div>
+        <div class="v-hp" aria-hidden="true"><label>${T("Non compilare questo campo")}<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+        <div class="v-field v-consent"><label class="v-check"><input id="v-privacy" type="checkbox" name="privacy" value="1" required aria-describedby="v-privacy-e"><span>${T("Ho letto l'informativa privacy.")} ${legal.privacy_url ? `<a href="${esc(legal.privacy_url)}" target="_blank" rel="noopener">${T("Informativa")}</a>` : ph("informativa da inserire")} ${T("I dati servono solo a gestire questa prenotazione: niente newsletter, niente terze parti.")}</span></label><p class="v-fe" id="v-privacy-e"></p></div>
+        <p class="v-total mono" aria-live="polite"><span>${T("Totale")}</span><b class="num" data-total>${eur(main.price)}</b><span class="mute" data-total-ship>${main.shipping ? `+ ${T("spedizione")}` : ""}</span></p>
+        <button class="btn-mail v-submit" type="submit" data-submit>${submitLabel}</button>
+        <p class="v-msg" data-msg role="status" aria-live="polite"></p>
+      </form>
+      <div class="v-done" data-done hidden tabindex="-1"><p class="serif v-h2">${T("Grazie.")}</p><p data-done-text></p></div>
+    </div>`}
+  </div>
+</section>
+
+<section class="band t-paper" style="padding-top:0" aria-labelledby="h-vfaq">
+  <div class="wrap rail">
+    <div class="rail-meta"><span class="mono" id="h-vfaq">${T("Domande")}</span><span class="mono mute">${faq.length}</span></div>
+    <div class="v-faq">${faq.map((f) => `<details><summary>${esc(f.q)}</summary><div class="v-faq-a">${f.a ? `<p>${esc(f.a)}</p>` : ph("risposta da inserire")}</div></details>`).join("")}</div>
+  </div>
+</section>
+
+<section class="band t-night v-legal" aria-labelledby="h-vlegal">
+  <div class="wrap rail">
+    <div class="rail-meta"><span class="mono" id="h-vlegal">${T("Condizioni")}</span><span class="mono mute">${T("Da leggere prima di prenotare")}</span></div>
+    <div class="links-row">${lnk(legal.privacy_url, T("Privacy"))}${lnk(legal.terms_url, T("Condizioni di vendita"))}${lnk(legal.shipping_url, T("Spedizioni"))}${lnk(legal.refunds_url, T("Rimborsi"))}${lnk(legal.crowdfunding_url, T("Regole della campagna"))}</div>
+    <p class="mono mute v-contact">${T("Domande sul vinile")}: <a href="mailto:${esc(mailTo)}?subject=${encodeURIComponent(T("Vinile Dr. Jediz & Mr. I"))}">${esc(mailTo)}</a></p>
+  </div>
+</section>
+${closed ? "" : `<div class="v-sticky t-night" data-v-sticky hidden><span class="mono"><b class="num">${eur(main.price)}</b> · ${esc(rel.title)}</span><a class="btn-mail" href="#prenota" data-track="vinyl_preorder_click" data-where="sticky">${esc(v.hero.cta)}</a></div>`}`,
+  });
+}
+
 // ---------- scrittura ----------
 // L'italiano (lingua principale) ripulisce dist/ e scrive radice, file comuni e sitemap; poi rigenera le altre lingue nelle loro cartelle.
 if (IS_IT && existsSync(OUT)) rmSync(OUT, { recursive: true });
@@ -989,6 +1225,7 @@ for (const p of PAGES) {
   writeFileSync(join(OUT, file), pages[p.id]);
 }
 if (!PREVIEW) writeFileSync(join(OUT, "404.html"), page404);
+if (pageVinile) { const f = PREVIEW ? "vinile.html" : "vinile/index.html"; mkdirSync(dirname(join(OUT, f)), { recursive: true }); writeFileSync(join(OUT, f), pageVinile); }
 if (!PREVIEW && IS_IT) {
   cpSync(join(ROOT, "assets"), join(OUT, "assets"), { recursive: true });
   mkdirSync(join(OUT, "assets/css"), { recursive: true });
@@ -999,10 +1236,10 @@ if (!PREVIEW && IS_IT) {
   writeFileSync(join(OUT, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: ${abs("sitemap.xml")}\n`);
   // sitemap con tutte le lingue: ogni pagina indica le sue versioni tradotte
   const loc = (l, p) => abs(l.dir + (p.path ? p.path + "/" : ""));
-  writeFileSync(join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${LANGS.flatMap((l) => PAGES.map((p) => `  <url><loc>${loc(l, p)}</loc><lastmod>${todayRome}</lastmod>${LANGS.map((a) => `<xhtml:link rel="alternate" hreflang="${a.html}" href="${loc(a, p)}"/>`).join("")}</url>`)).join("\n")}\n</urlset>\n`);
+  writeFileSync(join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${LANGS.flatMap((l) => PAGES.map((p) => `  <url><loc>${loc(l, p)}</loc><lastmod>${todayRome}</lastmod>${LANGS.map((a) => `<xhtml:link rel="alternate" hreflang="${a.html}" href="${loc(a, p)}"/>`).join("")}</url>`)).join("\n")}${vinile && vinile.status !== "bozza" ? `\n  <url><loc>${abs("vinile/")}</loc><lastmod>${todayRome}</lastmod></url>` : ""}\n</urlset>\n`);
   // cache: font e immagini ridimensionate non cambiano mai; PDF e caricamenti possono essere sostituiti con lo stesso nome
   // la pagina Rubriche è diventata una sezione di Video: i vecchi link portano lì
-  writeFileSync(join(OUT, "_redirects"), LANGS.flatMap((l) => [`/${l.dir}rubriche /${l.dir}video/#rubriche 301`, `/${l.dir}rubriche/ /${l.dir}video/#rubriche 301`]).join("\n") + "\n");
+  writeFileSync(join(OUT, "_redirects"), LANGS.flatMap((l) => [`/${l.dir}rubriche /${l.dir}video/#rubriche 301`, `/${l.dir}rubriche/ /${l.dir}video/#rubriche 301`]).join("\n") + (vinile ? "\n/vinyl /vinile/ 301\n/vinyl/ /vinile/ 301" : "") + "\n");
   writeFileSync(join(OUT, "_headers"), [
     "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin",
     "/assets/fonts/*\n  Cache-Control: public, max-age=31536000, immutable",

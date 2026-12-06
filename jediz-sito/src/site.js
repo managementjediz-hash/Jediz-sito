@@ -222,3 +222,149 @@ const tx = (k, it) => (window.JDZ_T && window.JDZ_T[k]) || it;
   document.addEventListener("click", (e) => { if (sw.open && !sw.contains(e.target)) sw.open = false; });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && sw.open) { sw.open = false; sw.querySelector("summary").focus(); } });
 })();
+
+/* ---------- vinile: avanzamento, modulo di prenotazione, pulsante fisso ---------- */
+(() => {
+  const form = document.querySelector("[data-vform]");
+  const prog = document.querySelector("[data-progress]");
+  const sticky = document.querySelector("[data-v-sticky]");
+  if (!form && !prog && !sticky) return;
+  // eventi per un eventuale sistema di statistiche: nessun dato personale, nessun tracker installato.
+  // Chi vorrà collegarne uno ascolta "jdz:track" su document.
+  const track = (name, data = {}) => document.dispatchEvent(new CustomEvent("jdz:track", { detail: { name, ...data } }));
+  track("vinyl_page_view");
+  document.querySelectorAll("[data-track]").forEach((a) => a.addEventListener("click", () => track(a.dataset.track, { where: a.dataset.where || "" })));
+  const eur = (n) => new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", useGrouping: "always", maximumFractionDigits: n % 1 ? 2 : 0 }).format(n);
+
+  /* avanzamento letto da un endpoint (solo con progress.source = "api"): JSON { raised, backers, copies_reserved, updated } */
+  if (prog && prog.dataset.endpoint) {
+    const set = (k, v) => { const el = prog.querySelector(`[data-v="${k}"]`); if (el) el.textContent = v; };
+    const target = +prog.dataset.target || 0, edition = +prog.dataset.edition || 0;
+    fetch(prog.dataset.endpoint, { headers: { accept: "application/json" } })
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((d) => {
+        const num = (x) => (typeof x === "number" && isFinite(x) ? x : null);
+        const raised = num(d.raised), backers = num(d.backers), copies = num(d.copies_reserved);
+        if (raised != null) set("raised", eur(raised));
+        if (backers != null) set("backers", String(backers));
+        if (copies != null && edition) set("left", `${Math.max(0, edition - copies)} / ${edition}`);
+        if (raised != null && target) {
+          const pct = Math.round((raised / target) * 100);
+          set("pct", pct + "%");
+          const bar = prog.querySelector('[data-v="bar"]');
+          bar.style.setProperty("--p", Math.min(pct, 100) + "%");
+          const pb = bar.parentNode; pb.setAttribute("aria-valuenow", Math.min(pct, 100)); pb.setAttribute("aria-valuetext", pct + "%");
+        }
+        if (d.updated) set("note", `Dati aggiornati al ${String(d.updated).slice(0, 10).split("-").reverse().join(".")}.`);
+      })
+      .catch(() => set("note", "Le cifre non sono disponibili in questo momento. Riprova più tardi."));
+  }
+
+  /* pulsante fisso (mobile): compare dopo il primo schermo, sparisce quando il modulo è visibile */
+  if (sticky && "IntersectionObserver" in window) {
+    const hero = document.querySelector(".v-hero .v-cta") || document.querySelector(".v-hero"), target = document.getElementById("prenota");
+    let heroIn = true, formIn = false;
+    const upd = () => sticky.classList.toggle("show", !heroIn && !formIn);
+    sticky.hidden = false;
+    new IntersectionObserver(([e]) => { heroIn = e.isIntersecting; upd(); }).observe(hero);
+    if (target) new IntersectionObserver(([e]) => { formIn = e.isIntersecting; upd(); }, { rootMargin: "0px 0px -20% 0px" }).observe(target);
+  }
+
+  if (!form) return;
+  const rewards = JSON.parse(form.querySelector("[data-rewards]").textContent);
+  const $f = (n) => form.elements[n];
+  const msg = form.querySelector("[data-msg]"), errBox = form.querySelector("[data-errors]");
+  const btn = form.querySelector("[data-submit]"), btnLabel = btn.textContent;
+  const copiesField = form.querySelector("[data-copies-field]");
+  const ship = form.dataset.ship === "" ? null : +form.dataset.ship;
+  const started = Date.now();
+  let sending = false, sent = false;
+  const reward = () => { const id = (form.querySelector('[name="reward"]:checked') || $f("reward")).value; return rewards.find((r) => r.id === id) || rewards[0]; };
+  const copies = () => (reward().copies ? Math.max(1, parseInt($f("copies").value, 10) || 1) : 1);
+  const total = () => {
+    const r = reward();
+    copiesField.hidden = !r.copies;
+    form.querySelector("[data-total]").textContent = eur(r.price * copies());
+    form.querySelector("[data-total-ship]").textContent = r.shipping ? (ship != null ? `+ ${eur(ship)} spedizione` : "+ spedizione") : "";
+  };
+  form.addEventListener("input", total);
+  form.addEventListener("change", (e) => { if (e.target.name === "reward") track("vinyl_reward_select", { reward: e.target.value }); total(); });
+  // "Scegli" su una ricompensa: la seleziona nel modulo
+  document.querySelectorAll("[data-reward]").forEach((a) => a.addEventListener("click", () => {
+    const r = form.querySelector(`[name="reward"][value="${a.dataset.reward}"]`);
+    if (r && r.type === "radio") { r.checked = true; total(); }
+    track("vinyl_reward_select", { reward: a.dataset.reward });
+  }));
+  total();
+
+  const max = +$f("copies").max || 1;
+  const checks = [
+    ["name", () => ($f("name").value.trim().length >= 2 ? "" : "Scrivi il tuo nome.")],
+    ["email", () => (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($f("email").value.trim()) ? "" : "Controlla l'indirizzo email.")],
+    ["copies", () => { if (!reward().copies) return ""; const n = Number($f("copies").value); return Number.isInteger(n) && n >= 1 && n <= max ? "" : `Indica un numero di copie tra 1 e ${max}.`; }],
+    ["privacy", () => ($f("privacy").checked ? "" : "Serve la presa visione dell'informativa privacy.")],
+  ];
+  const errEl = (n) => document.getElementById(`v-${n}-e`);
+  const validate = () => {
+    const errs = [];
+    checks.forEach(([n, fn]) => { const m = fn(); const el = $f(n); el.setAttribute("aria-invalid", m ? "true" : "false"); errEl(n).textContent = m; if (m) errs.push([n, m]); });
+    return errs;
+  };
+  // gli errori si aggiornano mentre si scrive (non all'uscita dal campo: sposterebbe il pulsante sotto il dito)
+  checks.forEach(([n, fn]) => ["input", "change"].forEach((ev) => $f(n).addEventListener(ev, () => { if ($f(n).getAttribute("aria-invalid") !== "true") return; const m = fn(); errEl(n).textContent = m; $f(n).setAttribute("aria-invalid", m ? "true" : "false"); })));
+
+  const done = (text) => {
+    sent = true;
+    form.hidden = true;
+    const box = document.querySelector("[data-done]");
+    box.querySelector("[data-done-text]").textContent = text;
+    box.hidden = false; box.focus();
+  };
+  const fail = (text) => { msg.textContent = text; msg.classList.add("is-err"); };
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (sending || sent) return; // niente doppi invii
+    msg.textContent = ""; msg.classList.remove("is-err");
+    const errs = validate();
+    if (errs.length) {
+      errBox.innerHTML = `<p>Da sistemare:</p><ul>${errs.map(([n, m]) => `<li><a href="#v-${n}">${m}</a></li>`).join("")}</ul>`;
+      errBox.hidden = false; errBox.focus();
+      return;
+    }
+    errBox.hidden = true;
+    if ($f("website").value) return; // campo trappola compilato: è un bot
+    const r = reward();
+    const data = { reward: r.id, name: $f("name").value.trim(), email: $f("email").value.trim(), copies: copies(), message: $f("message").value.trim(), privacy: true, website: "", elapsed: Date.now() - started };
+    const endpoint = form.dataset.endpoint;
+    const paying = form.dataset.mode === "pagamento";
+
+    if (!endpoint) {
+      // nessun servizio di raccolta configurato: si apre l'app di posta con la richiesta scritta. Il sito non salva niente.
+      const to = form.dataset.mailto;
+      if (!to) return fail("Il modulo non è ancora attivo. Scrivici dai contatti del sito.");
+      const body = [`Vorrei prenotare: ${r.title} (${eur(r.price)})`, r.copies ? `Copie: ${data.copies}` : "", `Nome: ${data.name}`, `Email: ${data.email}`, data.message ? `\nMessaggio:\n${data.message}` : "", "\nPrenotazione non vincolante dal sito jedizmusic.com/vinile."].filter(Boolean).join("\n");
+      track("vinyl_preorder_submit", { reward: r.id, copies: data.copies, channel: "email" });
+      sent = true; btn.disabled = true;
+      location.href = `mailto:${to}?subject=${encodeURIComponent(`Prenotazione vinile ${form.dataset.album}`)}&body=${encodeURIComponent(body)}`;
+      return setTimeout(() => done("Si è aperta la tua app di posta con la richiesta già scritta. La prenotazione arriva quando premi Invia. Se non si è aperto niente, scrivici a " + to + "."), 400);
+    }
+
+    sending = true; btn.disabled = true; btn.textContent = paying ? "Un attimo…" : "Invio…";
+    if (paying) track("vinyl_checkout_start", { reward: r.id, copies: data.copies });
+    try {
+      const res = await fetch(endpoint, { method: "POST", headers: { "content-type": "application/json", accept: "application/json" }, body: JSON.stringify(data) });
+      const out = await res.json().catch(() => ({}));
+      if (res.ok && paying && out.url && /^https:\/\//.test(out.url)) { location.href = out.url; return; } // checkout esterno sicuro
+      if (res.ok && !paying) { track("vinyl_preorder_submit", { reward: r.id, copies: data.copies, channel: "form" }); return done(out.message || "Prenotazione ricevuta. Ti scriviamo quando si apre il pagamento."); }
+      if (res.status === 409) return done(out.message || "Abbiamo già una prenotazione con questa email. Per cambiarla, rispondi alla mail di conferma.");
+      if (res.status === 429) return fail("Troppi tentativi in poco tempo. Riprova tra qualche minuto.");
+      fail(out.error || "Qualcosa non ha funzionato. Riprova, oppure scrivici dai contatti.");
+    } catch {
+      fail("Connessione non riuscita. Controlla la rete e riprova.");
+    } finally {
+      sending = false;
+      if (!sent) { btn.disabled = false; btn.textContent = btnLabel; }
+    }
+  });
+})();
