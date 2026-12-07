@@ -646,14 +646,6 @@ ${rbPreview(c)}
   </div>
 </section>
 
-<section class="band t-night" aria-labelledby="h-video">
-  <div class="wrap">
-    ${secHead({ label: T("Video"), meta: videosData.categories.slice(0, 3).map((k) => esc(T(k))), title: `<span id="h-video">${T("Video")}</span>`, lede: T("Live, session, videoclip.") })}
-    <div class="vgrid">${videosData.videos.slice(0, 3).map((v) => videoCard(v, c)).join("")}</div>
-    <div class="sec-foot"><a class="link-arrow" href="${c.to("video")}">${T("Tutti i video")}</a></div>
-  </div>
-</section>
-
 <section class="band t-paper" aria-labelledby="h-arch">
   <div class="wrap">
     ${secHead({ label: T("Archivio"), meta: [T("{n} documenti", { n: docs.length }), "PDF"], title: `<span id="h-arch">${T("Materiali")}</span>`, lede: T("Presentazione, cinema, testi, bio, scheda tecnica. Per chi lavora con il progetto.") })}

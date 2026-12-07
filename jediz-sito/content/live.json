@@ -44,7 +44,8 @@
       "info_label": "Quindie su Instagram",
       "poster": "assets/img/live/2026-11-04-roma-alcazar.jpg",
       "poster_thumb": "assets/img/live/2026-11-04-roma-alcazar-480.jpg",
-      "banner": "assets/img/live/2026-11-04-roma-alcazar-16x9.jpg"
+      "banner": "assets/img/live/2026-11-04-roma-alcazar-16x9.jpg",
+      "featured": true
     },
     {
       "date": "2026-09-27",
