@@ -531,8 +531,9 @@ function rbPreview(c) {
   const tiles = RB.map((r) => {
     const eps = (r.episodes || []).filter((e) => e.link).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
     const e = eps[0];
-    const face = e && e.cover
-      ? `<img src="${esc(c.asset(e.cover))}" alt="" width="499" height="889" loading="lazy" decoding="async">`
+    const pic = eps.find((x) => x.cover); // copertina: quella dell'ultimo episodio, o del più recente che ce l'ha
+    const face = pic
+      ? `<img src="${esc(c.asset(pic.cover))}" alt="" width="499" height="889" loading="lazy" decoding="async">`
       : `<span class="rbp-empty mono">TikTok ↗</span>`;
     return `<li style="${rbStyle(r)}"><a href="${c.to("video")}#rb-${esc(r.id)}"><span class="rb-n num">${rbNum(r)}</span><span class="rbp-cover">${face}</span><span class="rb-name">${esc(r.name)}</span>${e ? `<span class="rbp-last">${esc(e.title || "")}${e.note ? ` — ${esc(e.note)}` : ""}</span>` : ""}<span class="rb-c mono">${eps.length ? `${T("{n} episodi", { n: eps.length })} · ${dDot(e.date)}` : T("Apri il profilo")}</span></a></li>`;
   }).join("");
