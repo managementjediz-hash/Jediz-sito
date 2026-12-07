@@ -73,6 +73,28 @@ const rubriche = load("rubriche.json");
     } catch {}
   }));
 }
+// copertine degli episodi TikTok: se il file indicato in "cover" non c'è (o "cover" è vuoto), durante la pubblicazione
+// si scarica l'anteprima ufficiale da TikTok in assets/img/rubriche/<ID>.jpg. Se TikTok non risponde, l'episodio
+// mostra la faccia tipografica colorata. Così per un nuovo episodio basta incollare il link.
+{
+  const idOf = (u = "") => (String(u).match(/tiktok\.com\/@[^/]+\/video\/(\d{8,})/) || [])[1];
+  const eps = rubriche.rubriche.flatMap((r) => r.episodes || []).filter((e) => idOf(e.link) && (!e.cover || !existsSync(join(ROOT, e.cover))));
+  let got = 0;
+  await Promise.all(eps.map(async (e) => {
+    const rel = e.cover || `assets/img/rubriche/${idOf(e.link)}.jpg`;
+    try {
+      const o = await (await fetch(`https://www.tiktok.com/oembed?url=${encodeURIComponent(String(e.link).trim())}`, { signal: AbortSignal.timeout(8000), headers: { "user-agent": "Mozilla/5.0 (jedizmusic.com build)" } })).json();
+      if (!o.thumbnail_url) throw 0;
+      const r = await fetch(o.thumbnail_url, { signal: AbortSignal.timeout(10000) });
+      const buf = Buffer.from(await r.arrayBuffer());
+      if (!r.ok || buf.length < 2000) throw 0;
+      mkdirSync(dirname(join(ROOT, rel)), { recursive: true });
+      writeFileSync(join(ROOT, rel), buf);
+      e.cover = rel; got++;
+    } catch { e.cover = ""; }
+  }));
+  if (eps.length && IS_IT) console.log(`  copertine rubriche: ${got} scaricate da TikTok, ${eps.length - got} senza copertina`);
+}
 
 // ---------- utilità ----------
 const esc = (s = "") => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -469,7 +491,7 @@ const ldAlbum = { "@context": "https://schema.org", "@type": "MusicAlbum", name:
 
 // ---------- rubriche (format social) ----------
 // Le sei rubriche stanno in content/rubriche.json. Si vedono: tutte nella pagina Video, la 01 in Live,
-// la 05 e la 06 in Testi, la 02, 03 e 04 in home. Ogni episodio mostra la sua copertina; il lettore TikTok parte al click.
+// la 05 e la 06 in Testi; in home un'anteprima colorata di tutte e sei (rbPreview). Ogni episodio mostra la sua copertina; il lettore TikTok parte al click.
 const inkOn = (hex = "") => { const h = String(hex).replace("#", ""); if (!/^[0-9a-f]{6}$/i.test(h)) return "#fff"; const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.3 ? "#131519" : "#fff"; };
 const rbStyle = (r) => `--rc:${esc(r.color || "#8D9098")};--rc-ink:${inkOn(r.color)}`;
 const ttProfile = site.social.find((s) => s.label === "TikTok")?.url || "";
@@ -503,6 +525,24 @@ function rbBlock(r, c, { anchor = true } = {}) {
     <div class="rail-meta rb-meta"><span class="rb-bar" aria-hidden="true"></span><span class="mono">${T("Rubrica")} ${rbNum(r)}</span><h3 class="rb-h">${esc(r.name)}</h3><p class="mute">${esc(r.description)}</p>${ttProfile ? `<a class="link-arrow ext" href="${esc(ttProfile)}" target="_blank" rel="noopener">${T("Tutti gli episodi su TikTok")}</a>` : ""}</div>
     <div class="making-strip rb-strip">${eps.length ? eps.map((e) => epCard(e, r, c)).join("") : rbEmpty(r)}</div>
   </div>`;
+}
+// anteprima in home: sei tessere colorate, ognuna con la copertina dell'ultimo episodio; portano alla rubrica nella pagina Video
+function rbPreview(c) {
+  const tiles = RB.map((r) => {
+    const eps = (r.episodes || []).filter((e) => e.link).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    const e = eps[0];
+    const face = e && e.cover
+      ? `<img src="${esc(c.asset(e.cover))}" alt="" width="499" height="889" loading="lazy" decoding="async">`
+      : `<span class="rbp-empty mono">TikTok ↗</span>`;
+    return `<li style="${rbStyle(r)}"><a href="${c.to("video")}#rb-${esc(r.id)}"><span class="rb-n num">${rbNum(r)}</span><span class="rbp-cover">${face}</span><span class="rb-name">${esc(r.name)}</span>${e ? `<span class="rbp-last">${esc(e.title || "")}${e.note ? ` — ${esc(e.note)}` : ""}</span>` : ""}<span class="rb-c mono">${eps.length ? `${T("{n} episodi", { n: eps.length })} · ${dDot(e.date)}` : T("Apri il profilo")}</span></a></li>`;
+  }).join("");
+  return `<section class="band t-night rb-band rbp-band" aria-labelledby="h-rbp">
+  <div class="wrap">
+    ${secHead({ label: T("Rubriche"), meta: [T("{n} rubriche", { n: RB.length }), T("{n} episodi", { n: RB.reduce((a, r) => a + (r.episodes || []).length, 0) })], title: `<span id="h-rbp">${T("Le rubriche")}</span>`, lede: esc(rubriche.intro) })}
+    <ol class="rb-spectrum rb-preview">${tiles}</ol>
+    <div class="sec-foot"><a class="link-arrow" href="${c.to("video", "#rubriche")}">${T("Tutte le rubriche")}</a>${ttProfile ? `<a class="link-arrow ext" href="${esc(ttProfile)}" target="_blank" rel="noopener">${T("Tutti gli episodi su TikTok")}</a>` : ""}</div>
+  </div>
+</section>`;
 }
 // la fila dei sei colori: ogni colore porta alla sua rubrica nella pagina Video
 function rbSpectrum(c, here = false) {
@@ -544,20 +584,8 @@ function eventCard(d, c) {
   const pic = d.banner || d.poster ? `<img src="${esc(img(c, d.banner || d.poster, 960))}" alt="${esc(T("Locandina: {t}, {c}", { t: d.title, c: d.city }))}" loading="lazy" decoding="async">` : "";
   return `<article class="n-card n-event${d.banner ? " has-banner" : ""}" data-expires="${d.date}"><a class="vframe n-pic" href="${c.to("live")}" aria-label="${esc(T("Prossima data: {d}, {v}, {c}.", { d: dDot(d.date), v: d.venue, c: d.city }))}">${pic}<span class="n-badge mono">${T("Prossima data")}</span></a><p class="n-src mono">${T("Live")}${d.context ? ` · ${esc(d.context)}` : ""} · ${dDot(d.date)}${d.time ? ` · ${esc(d.time)}` : ""}${d.price ? ` · ${T("Ingresso {x}", { x: esc(d.price) })}` : ""}</p><h3 class="n-t"><a href="${c.to("live")}">${esc(d.title)} — ${esc(where)}</a></h3>${d.ticket_url ? `<div class="n-cta">${extLink(d.ticket_url, d.ticket_label || T("Biglietti"), "btn-ticket")}</div>` : ""}</article>`;
 }
-// rubriche nelle Novità: l'ultimo episodio di ciascuna rubrica (con link), dal più recente
-const rbNews = RB.map((r) => { const e = (r.episodes || []).filter((x) => x.link).sort((a, b) => (b.date || "").localeCompare(a.date || ""))[0]; return e ? { r, e, date: e.date || "" } : null; }).filter(Boolean);
-function rbNewsCard({ r, e }, c) {
-  const link = String(e.link || "").trim();
-  const tt = ttId(link), yt = ytId(link);
-  const label = esc(T("Guarda: {t}", { t: [r.name, e.title, e.note].filter(Boolean).join(" · ") }));
-  const play = `<span>${ICON.play.replace('class="i-play" ', "")}</span>`;
-  const attr = tt ? ` data-tt="${esc(tt)}"` : yt ? ` data-yt="${esc(yt)}"` : "";
-  const href = yt && !tt ? `https://www.youtube.com/shorts/${esc(yt)}` : esc(link);
-  const cover = e.cover ? `<img class="n-rb-cover" src="${esc(c.asset(e.cover))}" alt="" loading="lazy" decoding="async" width="499" height="889">` : "";
-  return `<article class="n-card n-rb" style="${rbStyle(r)}"><div class="vframe n-rb-frame">${cover}<span class="n-badge mono">${T("Rubrica")} ${rbNum(r)} · ${esc(r.name)}</span><a class="vplay" href="${href}" target="_blank" rel="noopener"${attr} aria-label="${label}">${play}</a></div><p class="n-src mono">${platOf(link)} · ${dDot(e.date)}</p><h3 class="n-t"><a href="${c.to("video")}#rb-${esc(r.id)}">${esc(e.title || r.name)}${e.note ? ` — ${esc(e.note)}` : ""}</a></h3></article>`;
-}
 function newsCarousel(c) {
-  const feed = [...rbNews.map((x) => ({ date: x.date, html: rbNewsCard(x, c) })), ...newsItems.map((it) => ({ date: it.date || "", html: newsCard(it, c) }))].sort((a, b) => b.date.localeCompare(a.date));
+  const feed = [...newsItems.map((it) => ({ date: it.date || "", html: newsCard(it, c) }))].sort((a, b) => b.date.localeCompare(a.date));
   return `<div class="hero-news" aria-labelledby="h-news"><div class="n-head"><p class="mono mute" id="h-news">${T("Novità")}</p><div class="n-nav"><button type="button" class="n-btn" data-news="-1" aria-label="${T("Precedente")}">←</button><button type="button" class="n-btn" data-news="1" aria-label="${T("Successiva")}">→</button></div></div><div class="n-track" data-news-track tabindex="0">${eventCard(next, c)}${feed.map((x) => x.html).join("")}</div><a class="link-arrow" href="${c.to("media")}">${T("Tutta la rassegna")}</a></div>`;
 }
 function newsBlock(c) {
@@ -582,7 +610,7 @@ pages.home = layout("home", {
     <div class="hero-main">
       <h1 class="wordmark" id="h-jediz">${logo(c)}${site.logo ? '<span class="sr-only">JEDIZ</span>' : ""}</h1>
       <div class="hero-claim">
-        ${newsItems.length || next || rbNews.length ? newsCarousel(c) : `<p class="claim">${esc(site.claim)}</p><p class="mono mute">${esc(site.subclaim)}</p>`}
+        ${newsItems.length || next ? newsCarousel(c) : `<p class="claim">${esc(site.claim)}</p><p class="mono mute">${esc(site.subclaim)}</p>`}
         <div class="hero-actions"><a class="link-arrow" href="#ascolta">${T("Ascolta")}</a><a class="link-arrow" href="${c.to("live")}">${T("Live")}</a><a class="link-arrow" href="${c.to("video")}">${T("Video")}</a><a class="link-arrow" href="${c.to("archivio")}">${T("Archivio")}</a></div>
       </div>
     </div>
@@ -596,6 +624,8 @@ pages.home = layout("home", {
     <div class="ident-wrap"><div class="ident-body"><p>${esc(bio.short)}</p><div class="links-row"><a class="link-arrow" href="${c.to("bio")}">${T("Bio")}</a><a class="link-arrow" href="${c.to("foto")}">${T("Foto")}</a><a class="link-arrow" href="${c.to("contatti")}">${T("Contatti")}</a></div></div>${bio.photo && bio.photo.src ? portrait(bio.photo, c, "ident-photo") : ""}</div>
   </div>
 </section>
+
+${rbPreview(c)}
 
 <section class="band t-night" id="ascolta" aria-labelledby="h-ascolta">
   <div class="wrap">

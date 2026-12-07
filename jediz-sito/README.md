@@ -65,6 +65,8 @@ Esempi:
 
 **Novità in home:** in Media, spuntare "In home, tra le Novità" sulle uscite da mettere in evidenza (compaiono le 4 più recenti).
 
+**Rubriche:** in `rubriche.json` (o dal pannello) basta incollare il link del TikTok nella rubrica giusta, in cima alla lista. La copertina si scarica da sola da TikTok alla pubblicazione. In home c'è l'anteprima colorata delle sei rubriche (ultimo episodio di ciascuna); gli episodi stanno in Video, la 01 anche in Live, la 05 e la 06 in Testi.
+
 ## Lingue
 
 Il sito è in italiano (alla radice) e in inglese, spagnolo, francese e portoghese brasiliano: `/en/`, `/es/`, `/fr/`, `/pt-br/`. Il selettore di lingua è in alto a destra e in fondo a ogni pagina; ogni pagina indica a Google le sue versioni tradotte (`hreflang`, anche nella sitemap).

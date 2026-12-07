@@ -1,5 +1,5 @@
 {
-  "_help": "Rubriche social. Per aggiungere un episodio: apri la rubrica, premi \"Aggiungi episodio\" e incolla il link del TikTok (quello completo, preso dal browser: https://www.tiktok.com/@eliajediz/video/...). Il video si vede sul sito e parte solo quando qualcuno lo clicca. Funzionano anche link di YouTube Shorts e Instagram (Instagram apre il post). \"color\" = colore della rubrica in formato esadecimale (#RRGGBB). Il sito mostra gli episodi nell'ordine della lista: il primo è il più recente.",
+  "_help": "Rubriche social. Per aggiungere un episodio: apri la rubrica, premi \"Aggiungi episodio\" e incolla il link del TikTok (quello completo, preso dal browser: https://www.tiktok.com/@eliajediz/video/...). Il video si vede sul sito e parte solo quando qualcuno lo clicca. La copertina si scarica da sola da TikTok quando il sito si pubblica (non serve caricarla). Funzionano anche link di YouTube Shorts e Instagram (Instagram apre il post). \"color\" = colore della rubrica in formato esadecimale (#RRGGBB). Il sito mostra gli episodi nell'ordine della lista: il primo è il più recente.",
   "intro": "Sei rubriche che escono ogni settimana su TikTok, Instagram e YouTube. Ogni colore è una rubrica.",
   "show": 8,
   "rubriche": [
@@ -9,6 +9,13 @@
       "color": "#1E6B3C",
       "description": "Pezzi dai concerti, con la band.",
       "episodes": [
+        {
+          "link": "https://www.tiktok.com/@eliajediz/video/7715126203966901537",
+          "title": "The Worm",
+          "note": "Dalhù · dicembre 2024",
+          "date": "2026-12-03",
+          "cover": "assets/img/rubriche/7715126203966901537.jpg"
+        },
         {
           "link": "https://www.tiktok.com/@eliajediz/video/7711352292825386273",
           "title": "Ora",
@@ -53,6 +60,20 @@
       "description": "Una barra e da dove viene: un libro, un film, un posto, una persona.",
       "episodes": [
         {
+          "link": "https://www.tiktok.com/@eliajediz/video/7715867647052680481",
+          "title": "The Worm",
+          "note": "Ep. 5 · Delio Rossi e Ljajić",
+          "date": "2026-12-05",
+          "cover": "assets/img/rubriche/7715867647052680481.jpg"
+        },
+        {
+          "link": "https://www.tiktok.com/@eliajediz/video/7714413718423014695",
+          "title": "Harvey Specter",
+          "note": "Ep. 4 · Suits",
+          "date": "2026-12-01",
+          "cover": "assets/img/rubriche/7714413718423014695.jpg"
+        },
+        {
           "link": "https://www.tiktok.com/@eliajediz/video/7711723554710048033",
           "title": "Cronaca di vita annunciata",
           "note": "Ep. 3 · Il settimo sigillo",
@@ -81,6 +102,20 @@
       "color": "#C62827",
       "description": "In studio, mentre i pezzi prendono forma.",
       "episodes": [
+        {
+          "link": "https://www.tiktok.com/@eliajediz/video/7714755483038403879",
+          "title": "Harvey Specter",
+          "note": "Ep. 8 · Il ritornello di Theo Rousseau",
+          "date": "2026-12-02",
+          "cover": "assets/img/rubriche/7714755483038403879.jpg"
+        },
+        {
+          "link": "https://www.tiktok.com/@eliajediz/video/7713640976996257063",
+          "title": "Harvey Specter",
+          "note": "Ep. 7 · La chiacchierata con Fuji",
+          "date": "2026-11-29",
+          "cover": "assets/img/rubriche/7713640976996257063.jpg"
+        },
         {
           "link": "https://www.tiktok.com/@eliajediz/video/7712094431565876519",
           "title": "Cronaca di vita annunciata",
@@ -132,6 +167,27 @@
       "description": "Una mia strofa sul beat di un pezzo che ho in vinile.",
       "episodes": [
         {
+          "link": "https://www.tiktok.com/@eliajediz/video/7715497126641274151",
+          "title": "The Worm",
+          "note": "Ep. 6 · Danno, Strozzapreti alla romana",
+          "date": "2026-12-04",
+          "cover": "assets/img/rubriche/7715497126641274151.jpg"
+        },
+        {
+          "link": "https://www.tiktok.com/@eliajediz/video/7714012717677333799",
+          "title": "Harvey Specter",
+          "note": "Ep. 5 · DJ Shocca, Interludio Uno",
+          "date": "2026-11-30",
+          "cover": "assets/img/rubriche/7714012717677333799.jpg"
+        },
+        {
+          "link": "https://www.tiktok.com/@eliajediz/video/7712558272342920481",
+          "title": "Harvey Specter",
+          "note": "Ep. 4 · J. Cole, Love Yourz",
+          "date": "2026-11-26",
+          "cover": "assets/img/rubriche/7712558272342920481.jpg"
+        },
+        {
           "link": "https://www.tiktok.com/@eliajediz/video/7711445210382798113",
           "title": "Cronaca di vita annunciata",
           "note": "Ep. 3 · Kanye West, Violent Crimes",
@@ -160,6 +216,20 @@
       "color": "#2050A4",
       "description": "Le parole a schermo, una strofa alla volta.",
       "episodes": [
+        {
+          "link": "https://www.tiktok.com/@eliajediz/video/7716238909595766055",
+          "title": "The Worm",
+          "note": "Dublino · luglio 2024",
+          "date": "2026-12-06",
+          "cover": "assets/img/rubriche/7716238909595766055.jpg"
+        },
+        {
+          "link": "https://www.tiktok.com/@eliajediz/video/7712899195979549985",
+          "title": "Harvey Specter",
+          "note": "Val Camonica · strofa 2 e ritornello",
+          "date": "2026-11-27",
+          "cover": "assets/img/rubriche/7712899195979549985.jpg"
+        },
         {
           "link": "https://www.tiktok.com/@eliajediz/video/7711816061183741217",
           "title": "Cronaca di vita annunciata",
@@ -203,6 +273,27 @@
       "color": "#E9641C",
       "description": "Una strofa, la camera accesa, nient'altro.",
       "episodes": [
+        {
+          "link": "https://www.tiktok.com/@eliajediz/video/7713270092531895591",
+          "title": "Harvey Specter",
+          "note": "Strofa 1 · Città del Messico, luglio 2025",
+          "date": "2026-11-28",
+          "cover": "assets/img/rubriche/7713270092531895591.jpg"
+        },
+        {
+          "link": "https://www.tiktok.com/@eliajediz/video/7712527163051855143",
+          "title": "Harvey Specter",
+          "note": "Strofa 1 · Lago d'Iseo, agosto 2025",
+          "date": "2026-11-26",
+          "cover": "assets/img/rubriche/7712527163051855143.jpg"
+        },
+        {
+          "link": "https://www.tiktok.com/@eliajediz/video/7712187352692641063",
+          "title": "Cronaca di vita annunciata",
+          "note": "Prima strofa · ottobre 2025",
+          "date": "2026-11-25",
+          "cover": "assets/img/rubriche/7712187352692641063.jpg"
+        },
         {
           "link": "https://www.tiktok.com/@eliajediz/video/7711073592443702560",
           "title": "Cronaca di vita annunciata",
