@@ -139,6 +139,7 @@
   },
 
   "faq": [
+    { "q": "Come funziona la prenotazione?", "a": "Prenoti gratis, senza pagare. Quando le prenotazioni bastano per stampare, scriviamo a chi ha prenotato con il link per pagare entro una settimana. Raggiunti i pagamenti necessari, il vinile va in stampa. Le copie che restano si vendono dopo." },
     { "q": "Quando verrà prodotto il vinile?", "a": "Quando la campagna raggiunge l'obiettivo e il preventivo della stampa è confermato. La data non è ancora fissata: la scriviamo qui appena c'è." },
     { "q": "Quando riceverò la mia copia?", "auto": "delivery", "a": "", "_a_help": "Lasciare vuoto finché non c'è una stima: la pagina mostra 'delivery_estimate' se compilato, altrimenti dice che la data non è ancora definita." },
     { "q": "Il disco è già stato prodotto?", "a": "No. L'album è uscito in digitale il 1° maggio 2026; il vinile si stampa dopo la campagna." },
