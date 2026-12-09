@@ -83,7 +83,7 @@
       "enabled": true,
       "shipping": true,
       "copies": 1,
-      "includes": ["Una copia del vinile rosso", "L'album completo, 11 brani", "Inserto con i testi e le fotografie", "Copia numerata"]
+      "includes": ["Una copia del vinile rosso", "L'album completo, 11 brani", "Inserto con i testi e le fotografie", "Copia numerata a mano"]
     },
     {
       "id": "supporter",
