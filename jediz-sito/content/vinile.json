@@ -30,7 +30,7 @@
     "color_hex": "#9E1B1B",
     "_color_help": "color: nome del colore (es. 'rosso trasparente'), vuoto finché non è deciso. color_hex: tinta per l'illustrazione del disco (es. #8A1C1C), facoltativa.",
     "cover": "Copertina originale dell'album",
-    "insert": "Inserto con i testi e alcune fotografie",
+    "insert": "Inserto 30 × 30 cm a colori, con i testi e alcune fotografie",
     "edition": 100,
     "edition_provisional": true,
     "numbered": "sì",
@@ -59,7 +59,7 @@
   "goal": {
     "target": 2000,
     "provisional": true,
-    "note": "Obiettivo provvisorio: si conferma con il preventivo definitivo della stampa."
+    "note": "Obiettivo provvisorio: copre la stampa, si conferma quando sappiamo il costo del mastering per vinile."
   },
 
   "progress": {
@@ -73,7 +73,7 @@
   },
 
   "deadline": "",
-  "delivery_estimate": "",
+  "delivery_estimate": "circa due mesi dopo la chiusura dei pagamenti (tempi indicati dalla stamperia: test pressing e poi stampa delle copie)",
 
   "rewards": [
     {
