@@ -135,8 +135,8 @@ const PAGES = [
 ];
 const NAV = PAGES.filter((p) => p.id !== "home");
 
-function ctx(pageId) {
-  const depth = PREVIEW ? 0 : (IS_IT ? 0 : 1) + (pageId === "home" || pageId === "404" ? 0 : 1);
+function ctx(pageId, extraDepth = 0) {
+  const depth = PREVIEW ? 0 : (IS_IT ? 0 : 1) + (pageId === "home" || pageId === "404" ? 0 : 1) + extraDepth;
   const pre = "../".repeat(depth); // dalla pagina alla radice del sito
   const pathOf = (id) => { const p = PAGES.find((x) => x.id === id); return id === "home" || !p ? "" : `${p.path}/`; };
   const to = (id, hash = "") => {
@@ -372,8 +372,8 @@ const js = readFileSync(join(ROOT, "src", "site.js"), "utf8");
 const ver = (t) => createHash("sha1").update(t).digest("hex").slice(0, 8);
 const OG_VER = ver(readFileSync(join(ROOT, "assets/img/og.png")));
 
-function layout(pageId, { title, description, theme = "t-paper", body, jsonld, ogPath = "", head = "", og = null, fullTitle: forcedTitle = "", bodyClass = "" }) {
-  const c = ctx(pageId);
+function layout(pageId, { title, description, theme = "t-paper", body, jsonld, ogPath = "", head = "", og = null, fullTitle: forcedTitle = "", bodyClass = "", extraDepth = 0 }) {
+  const c = ctx(pageId, extraDepth);
   const page = PAGES.find((p) => p.id === pageId);
   const rel = (l) => l.dir + (page ? (page.path ? page.path + "/" : "") : ogPath);
   const canonical = abs(rel(L));
@@ -1215,6 +1215,35 @@ ${closed ? "" : `<div class="v-sticky t-night" data-v-sticky hidden><span class=
   });
 }
 
+// Pagine legali della campagna: /vinile/privacy/ e /vinile/condizioni/ (testi in content/vinile-legale.json).
+// [[testo]] diventa un segnaposto blu; gli indirizzi email diventano link.
+const legalPages = {};
+if (vinile && existsSync(join(ROOT, "content", "vinile-legale.json"))) {
+  const lg = load("vinile-legale.json");
+  const fmt = (t) => esc(t).replace(/\[\[(.+?)\]\]/g, (_, x) => ph(x)).replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, (m) => `<a href="mailto:${m}">${m}</a>`);
+  for (const key of ["privacy", "condizioni"]) {
+    const d = lg[key];
+    if (!d) continue;
+    legalPages[key] = layout(`vinile-${key}`, {
+      theme: "t-paper",
+      extraDepth: 1,
+      ogPath: `vinile/${key}/`,
+      title: `${d.title} · ${T("Vinile")}`,
+      description: d.lede,
+      head: vinile.status === "bozza" ? '<meta name="robots" content="noindex, nofollow">\n' : "",
+      body: (c) => `
+<header class="page-head wrap"><nav class="crumbs mono" aria-label="${T("Percorso")}"><a href="${c.to("home")}">Jediz</a><span aria-hidden="true">/</span><a href="${c.pre}vinile/">${T("Vinile")}</a><span aria-hidden="true">/</span><span>${esc(d.title)}</span></nav><h1>${esc(d.title)}</h1><p class="lede">${fmt(d.lede)}</p><p class="mono mute">${T("Aggiornato il {d}", { d: dLong(lg.updated).replace(/^\S+ /, "") })}</p></header>
+<section class="band t-paper legal-doc" style="padding-top:0">
+  <div class="wrap">
+    <nav class="legal-toc mono" aria-label="${T("Indice")}">${d.sections.map((s) => `<a href="#${esc(s.id)}">${esc(s.h)}</a>`).join("")}</nav>
+    ${d.sections.map((s) => `<section class="legal-sec" id="${esc(s.id)}" aria-labelledby="h-${esc(s.id)}"><h2 id="h-${esc(s.id)}">${esc(s.h)}</h2>${(s.p && !s.ul ? s.p : []).map((t) => `<p>${fmt(t)}</p>`).join("")}${s.ul ? `<ul>${s.ul.map((t) => `<li>${fmt(t)}</li>`).join("")}</ul>${(s.p || []).map((t) => `<p>${fmt(t)}</p>`).join("")}` : ""}</section>`).join("")}
+    <p class="mono"><a class="link-arrow" href="${c.pre}vinile/">${T("Torna al vinile")}</a></p>
+  </div>
+</section>`,
+    });
+  }
+}
+
 // ---------- scrittura ----------
 // L'italiano (lingua principale) ripulisce dist/ e scrive radice, file comuni e sitemap; poi rigenera le altre lingue nelle loro cartelle.
 if (IS_IT && existsSync(OUT)) rmSync(OUT, { recursive: true });
@@ -1226,6 +1255,7 @@ for (const p of PAGES) {
 }
 if (!PREVIEW) writeFileSync(join(OUT, "404.html"), page404);
 if (pageVinile) { const f = PREVIEW ? "vinile.html" : "vinile/index.html"; mkdirSync(dirname(join(OUT, f)), { recursive: true }); writeFileSync(join(OUT, f), pageVinile); }
+for (const [k, html] of Object.entries(legalPages)) { const f = PREVIEW ? `vinile-${k}.html` : `vinile/${k}/index.html`; mkdirSync(dirname(join(OUT, f)), { recursive: true }); writeFileSync(join(OUT, f), html); }
 if (!PREVIEW && IS_IT) {
   cpSync(join(ROOT, "assets"), join(OUT, "assets"), { recursive: true });
   mkdirSync(join(OUT, "assets/css"), { recursive: true });

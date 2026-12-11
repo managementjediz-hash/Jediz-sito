@@ -1,0 +1,164 @@
+{
+  "_help": "Testi legali della campagna vinile: /vinile/privacy/ e /vinile/condizioni/. Le parti tra doppie parentesi quadre compaiono sul sito come segnaposto blu: vanno sostituite con il dato vero prima dell'apertura. Gli indirizzi email diventano link da soli. BOZZA scritta da Claude: non è una consulenza legale, va fatta controllare (avvocato o commercialista) prima di aprire i pagamenti.",
+  "updated": "2026-12-11",
+  "privacy": {
+    "title": "Informativa privacy",
+    "lede": "Come usiamo i dati di chi prenota o compra il vinile di Dr. Jediz & Mr. I. Vale per la pagina /vinile/ e per le mail che ne seguono.",
+    "sections": [
+      {
+        "id": "titolare",
+        "h": "Chi tratta i dati",
+        "p": [
+          "Titolare del trattamento: [[nome e cognome del titolare]], in arte Jediz, [[indirizzo]]. Email: management.jediz@gmail.com.",
+          "Non c'è un responsabile della protezione dei dati (DPO): per qualsiasi domanda si scrive a questa email."
+        ]
+      },
+      {
+        "id": "dati",
+        "h": "Quali dati",
+        "ul": [
+          "Prenotazione: nome, email, numero di copie, l'eventuale messaggio che scrivi.",
+          "Pagamento: nome, email, importo e data. I dati della carta o del conto li gestisce [[Stripe o PayPal]]: noi non li vediamo.",
+          "Spedizione: nome, indirizzo e, se serve al corriere, numero di telefono. Se ritiri a Roma, solo nome ed email.",
+          "Dati tecnici: il server che ospita il sito registra in automatico indirizzo IP, browser e pagine viste, per sicurezza e funzionamento."
+        ]
+      },
+      {
+        "id": "perche",
+        "h": "Perché e su quale base",
+        "ul": [
+          "Gestire la prenotazione, scriverti quando si apre il pagamento e mandarti il disco. Base: richiesta tua e contratto (art. 6.1.b GDPR).",
+          "Tenere le registrazioni contabili e fiscali delle vendite. Base: obbligo di legge (art. 6.1.c GDPR).",
+          "Sicurezza del sito e prevenzione di abusi. Base: legittimo interesse (art. 6.1.f GDPR)."
+        ],
+        "p": [
+          "Niente newsletter, niente pubblicità, niente profilazione, niente cessione a terzi. Se un giorno vorremo scriverti per altro, te lo chiederemo a parte.",
+          "I dati della prenotazione servono per gestirla: senza nome ed email non possiamo prenderla in carico."
+        ]
+      },
+      {
+        "id": "chi",
+        "h": "Chi li vede",
+        "ul": [
+          "Google (Gmail): le prenotazioni arrivano come email nella casella management.jediz@gmail.com.",
+          "Cloudflare: ospita il sito e ne registra i dati tecnici.",
+          "Apple: l'immagine di copertina della pagina è caricata dai server di Apple Music, che vedono l'indirizzo IP di chi apre la pagina.",
+          "[[Stripe o PayPal]]: gestisce il pagamento come titolare autonomo, con la sua informativa.",
+          "[[Corriere]]: riceve nome e indirizzo per la consegna.",
+          "[[Commercialista]], se serve, per gli adempimenti fiscali."
+        ],
+        "p": [
+          "Google, Cloudflare, Apple e [[Stripe o PayPal]] possono trattare dati anche negli Stati Uniti. Il trasferimento si basa sulla decisione di adeguatezza UE-USA (EU-US Data Privacy Framework) o sulle clausole contrattuali standard della Commissione europea."
+        ]
+      },
+      {
+        "id": "quanto",
+        "h": "Per quanto tempo",
+        "ul": [
+          "Prenotazioni senza acquisto: fino a 12 mesi dopo la fine della campagna, poi cancellate.",
+          "Acquisti: i dati necessari alla contabilità restano 10 anni, come chiede la legge. Gli altri (indirizzo, messaggi) si cancellano 12 mesi dopo la consegna.",
+          "Dati tecnici del sito: secondo i tempi di Cloudflare, di norma pochi giorni."
+        ]
+      },
+      {
+        "id": "cookie",
+        "h": "Cookie",
+        "p": [
+          "La pagina del vinile non usa cookie di profilazione né statistiche esterne. Il sito tiene solo un'informazione tecnica nella memoria di sessione del browser, che si cancella quando chiudi la scheda."
+        ]
+      },
+      {
+        "id": "diritti",
+        "h": "I tuoi diritti",
+        "p": [
+          "Puoi chiedere in qualsiasi momento di vedere i tuoi dati, correggerli, cancellarli, limitarne l'uso, riceverli in un formato leggibile o opporti al loro trattamento (artt. 15–22 GDPR). Basta una mail a management.jediz@gmail.com: rispondiamo entro un mese.",
+          "Se pensi che i tuoi dati siano trattati male, puoi fare reclamo al Garante per la protezione dei dati personali (garanteprivacy.it)."
+        ]
+      }
+    ]
+  },
+  "condizioni": {
+    "title": "Condizioni di vendita",
+    "lede": "Come funzionano la prenotazione, il pagamento, la spedizione e i rimborsi del vinile di Dr. Jediz & Mr. I. Scritte per essere lette, non per stare in fondo a una pagina.",
+    "sections": [
+      {
+        "id": "venditore",
+        "h": "Chi vende",
+        "p": [
+          "[[nome e cognome del venditore]], in arte Jediz, [[indirizzo]], [[partita IVA o codice fiscale]]. Email: management.jediz@gmail.com.",
+          "Queste condizioni valgono per chi compra come consumatore, cioè per uso personale, e si applicano insieme al Codice del Consumo (d.lgs. 206/2005)."
+        ]
+      },
+      {
+        "id": "prodotto",
+        "h": "Il prodotto",
+        "p": [
+          "Vinile 12 pollici, 33 giri, rosso, con copertina, busta interna e inserto. Tiratura di [[numero]] copie, numerate a mano. Il numero di ciascuna copia [[si assegna in ordine di pagamento / a caso]].",
+          "Il colore del vinile può variare un po' da copia a copia: è normale per i vinili colorati e non è un difetto. Le immagini sulla pagina, finché non c'è la foto del disco stampato, sono illustrazioni."
+        ]
+      },
+      {
+        "id": "prenotazione",
+        "h": "Come funziona la prenotazione",
+        "ul": [
+          "Prenotare è gratis e non obbliga a niente, né te né noi. Puoi annullare quando vuoi scrivendo una mail.",
+          "Quando le prenotazioni arrivano a [[numero]], ti scriviamo con il link per pagare. Il link vale 7 giorni.",
+          "Il contratto si conclude quando paghi. Ricevi una mail di conferma.",
+          "Quando i pagamenti arrivano a [[numero]], ordiniamo la stampa.",
+          "Se i pagamenti non bastano entro il [[data]], la stampa non parte e ti rimborsiamo tutto entro 14 giorni, con lo stesso metodo usato per pagare.",
+          "Le copie che restano dopo la campagna si vendono in un secondo momento."
+        ]
+      },
+      {
+        "id": "prezzo",
+        "h": "Prezzo e pagamento",
+        "p": [
+          "Una copia costa 35 € [[IVA inclusa / IVA non applicabile: da verificare]]. La spedizione si aggiunge al prezzo e la vedi prima di pagare. Il ritiro a Roma è gratis.",
+          "Si paga online con [[Stripe o PayPal]]. Non ci sono altri costi."
+        ]
+      },
+      {
+        "id": "consegna",
+        "h": "Produzione e consegna",
+        "p": [
+          "La stamperia indica circa otto settimane dall'ordine: prima le copie di prova, poi la stampa. Contando spedizione e numerazione, stimiamo la consegna in circa due mesi dalla chiusura dei pagamenti. Se ci sono ritardi, ti scriviamo.",
+          "Se il disco non arriva entro la data che ti abbiamo comunicato, puoi darci un termine in più; se non arriva neanche allora, puoi chiudere il contratto e ti rimborsiamo tutto (art. 61 Codice del Consumo)."
+        ]
+      },
+      {
+        "id": "spedizione",
+        "h": "Spedizione e ritiro",
+        "ul": [
+          "Italia: [[costo]] € con [[corriere]], tracciabile.",
+          "Ritiro a Roma: gratis, [[dove e quando]].",
+          "Estero: [[sì o no, e a che costo]].",
+          "Il rischio passa a te quando ricevi il pacco. Se arriva danneggiato, fai una foto e scrivici entro 7 giorni: lo sostituiamo."
+        ]
+      },
+      {
+        "id": "recesso",
+        "h": "Recesso e rimborsi",
+        "p": [
+          "Hai 14 giorni dal giorno in cui ricevi il disco per cambiare idea, senza dover spiegare perché. Basta una mail a management.jediz@gmail.com.",
+          "Il disco va rispedito entro 14 giorni dalla mail; la spedizione di ritorno è a tuo carico. Ti rimborsiamo entro 14 giorni, spedizione standard compresa, con lo stesso metodo di pagamento. Possiamo aspettare di ricevere il disco prima di rimborsare.",
+          "[[Solo se il disco è sigillato:]] il recesso non vale per un disco consegnato sigillato e poi aperto (art. 59, lett. i, Codice del Consumo)."
+        ]
+      },
+      {
+        "id": "garanzia",
+        "h": "Garanzia",
+        "p": [
+          "Vale la garanzia legale di conformità di 24 mesi (artt. 128 e seguenti del Codice del Consumo). Se il disco è difettoso, per esempio deformato, rigato o salta, scrivici con una foto o un breve video: lo sostituiamo o ti rimborsiamo, senza costi per te."
+        ]
+      },
+      {
+        "id": "contatti",
+        "h": "Contatti e controversie",
+        "p": [
+          "Per qualsiasi problema scrivi a management.jediz@gmail.com: rispondiamo entro pochi giorni.",
+          "Si applica la legge italiana. Per le controversie è competente il giudice del luogo in cui risiede il consumatore."
+        ]
+      }
+    ]
+  }
+}

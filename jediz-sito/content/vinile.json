@@ -130,11 +130,11 @@
   },
 
   "legal": {
-    "privacy_url": "",
-    "terms_url": "",
-    "shipping_url": "",
-    "refunds_url": "",
-    "crowdfunding_url": "",
+    "privacy_url": "/vinile/privacy/",
+    "terms_url": "/vinile/condizioni/",
+    "shipping_url": "/vinile/condizioni/#spedizione",
+    "refunds_url": "/vinile/condizioni/#recesso",
+    "crowdfunding_url": "/vinile/condizioni/#prenotazione",
     "_help": "Link alle pagine (o PDF) con informativa privacy, condizioni di vendita, spedizioni, rimborsi, regole della campagna. Da completare prima dell'apertura commerciale."
   },
 

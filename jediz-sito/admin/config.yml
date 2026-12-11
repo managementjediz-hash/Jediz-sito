@@ -188,6 +188,13 @@ collections:
   - name: "vinile"
     label: "Vinile"
     files:
+      - name: "vinile-legale"
+        label: "Privacy e condizioni di vendita del vinile"
+        file: "jediz-sito/content/vinile-legale.json"
+        fields:
+          - { name: updated, label: "Aggiornato il", widget: datetime, format: "YYYY-MM-DD", date_format: "DD/MM/YYYY", time_format: false, hint: "Cambiare la data a ogni modifica dei testi." }
+          - { name: privacy, label: "Informativa privacy (/vinile/privacy/)", widget: object, fields: [{ name: title, label: "Titolo", widget: string }, { name: lede, label: "Introduzione", widget: text }, { name: sections, label: "Sezioni", widget: list, fields: [{ name: id, label: "Ancora (es. recesso)", widget: string }, { name: h, label: "Titolo", widget: string }, { name: p, label: "Paragrafi", widget: list, field: { name: t, label: "Paragrafo", widget: text }, required: false }, { name: ul, label: "Elenco", widget: list, field: { name: t, label: "Voce", widget: text }, required: false }] }] }
+          - { name: condizioni, label: "Condizioni di vendita (/vinile/condizioni/)", widget: object, fields: [{ name: title, label: "Titolo", widget: string }, { name: lede, label: "Introduzione", widget: text }, { name: sections, label: "Sezioni", widget: list, fields: [{ name: id, label: "Ancora (es. recesso)", widget: string }, { name: h, label: "Titolo", widget: string }, { name: p, label: "Paragrafi", widget: list, field: { name: t, label: "Paragrafo", widget: text }, required: false }, { name: ul, label: "Elenco", widget: list, field: { name: t, label: "Voce", widget: text }, required: false }] }] }
       - name: "vinile"
         label: "Campagna vinile Dr. Jediz & Mr. I"
         file: "jediz-sito/content/vinile.json"
